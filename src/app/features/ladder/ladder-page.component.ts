@@ -135,7 +135,7 @@ export class LadderPageComponent {
 			.reverse();
 	});
 
-	/** This week's scores, 0 to 40: every player's from the API, or this browser's own until it is live. */
+	/** This week's scores, 0 to 40: every player's from the API, or this browser's own when it cannot be reached. */
 	readonly scoreChart = computed<Chart>(() => {
 		const max = this.maxPoints();
 		const counts = Array.from({ length: max + 1 }, (_, points) => this.players()?.scores[points] ?? 0);
@@ -154,7 +154,7 @@ export class LadderPageComponent {
 		);
 	});
 
-	/** How many solve each puzzle (success rate), as tried by everyone, or by this browser until the API is live. */
+	/** How many solve each puzzle (success rate), as tried by everyone, or by this browser when the API cannot be reached. */
 	readonly puzzleChart = computed<Chart>(() => {
 		const week = this.week();
 		const results = this.progress()?.results ?? [];

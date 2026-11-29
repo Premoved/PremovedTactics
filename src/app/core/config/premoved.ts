@@ -1,10 +1,10 @@
 /**
- * The Premoved umbrella: one account and one set of terms on premoved.com for every product.
- * `api` stays null until the shared backend (api.premoved.com) is live; until then everything in
- * PremovedTactics is kept in this browser, and the account links lead to premoved.com.
+ * The Premoved umbrella: one account and one set of terms on premoved.com for every product, and the
+ * shared API behind them. Signed in, the rating, history and weekly ladder are kept with the account;
+ * signed out, in this browser.
  */
 export const PREMOVED_SITE = 'https://premoved.com';
-export const PREMOVED_API: string | null = null;
+export const PREMOVED_API: string | null = 'https://api.premoved.com/api';
 
 export const ACCOUNT_URL = `${PREMOVED_SITE}/account`;
 export const TERMS_URL = `${PREMOVED_SITE}/terms`;

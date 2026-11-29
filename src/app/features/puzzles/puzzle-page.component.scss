@@ -79,6 +79,11 @@
 	height: 2.25rem;
 	padding: 0 0.95rem;
 	font-weight: 600;
+
+	/* Rated without an account: shown, dimmed, and it leads to Log In. */
+	&.locked {
+		color: var(--text-muted);
+	}
 }
 
 .clock {

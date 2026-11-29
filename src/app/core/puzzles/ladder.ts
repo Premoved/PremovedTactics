@@ -1,6 +1,7 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { PREMOVED_API } from '../config/premoved';
 import { Puzzle, PuzzleRecord, puzzleFromRecord } from './puzzle.model';
+import { TacticsApi } from './tactics-api.service';
 
 interface LadderWeekData {
 	readonly week: number;
@@ -103,8 +104,11 @@ const DAY = 24 * 60 * 60 * 1000;
  */
 @Injectable({ providedIn: 'root' })
 export class LadderService {
+	private readonly api = inject(TacticsApi);
 	private file: Promise<LadderFile> | null = null;
 	private readonly progressState = signal<Readonly<Record<string, WeekProgress>>>(readProgress());
+	/** The signed-in account whose climbs these are (HistoryStore sets it), or null for this browser's. */
+	private account: number | null = null;
 
 	readonly progress = this.progressState.asReadonly();
 
@@ -158,7 +162,13 @@ export class LadderService {
 	savePending(week: number, index: number, ms: number): void {
 		const progress = this.progressOf(week);
 		if (progress.results.length !== index) return;
-		this.save(week, { ...progress, pendingMs: Math.round(ms) });
+		this.save(week, { ...progress, pendingMs: Math.round(ms) }, true);
+	}
+
+	/** Signed in: the account's climbs replace this browser's, and every change is saved to the account. */
+	useAccount(account: number, progress: Readonly<Record<string, WeekProgress>>): void {
+		this.account = account;
+		this.progressState.set(progress);
 	}
 
 	pendingOf(week: number, index: number): number {
@@ -171,9 +181,16 @@ export class LadderService {
 		return this.progressOf(week).ms.reduce((sum, ms) => sum + ms, 0);
 	}
 
-	private save(week: number, progress: WeekProgress): void {
+	private save(week: number, progress: WeekProgress, closing = false): void {
 		const next = { ...this.progressState(), [String(week)]: progress };
 		this.progressState.set(next);
+		if (this.account !== null) {
+			this.api.ladder(this.account, week, progress, closing);
+			return;
+		}
+		// Without an account the climb is kept here (to resume it), and sent only to be counted in the
+		// week's distribution; the time on an unfinished puzzle stays here.
+		if (!closing) this.api.anonymousLadder(week, progress);
 		try {
 			localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
 		} catch {
@@ -193,11 +210,13 @@ export class LadderService {
 
 	/**
 	 * How many players finished this week's ladder with each score (index = points), and more, from the
-	 * shared API. Null until that API is live: the page then counts only this browser's result.
+	 * shared API: every climb, with an account or without. Null when the API cannot be reached.
 	 */
 	async distribution(week: number): Promise<LadderDistribution | null> {
 		if (!PREMOVED_API) return null;
 		try {
+			// This browser's own climb first, so it is among the ones counted.
+			await (this.account !== null ? this.api.flush(this.account) : this.api.flushAnonymous());
 			const response = await fetch(`${PREMOVED_API}/tactics/ladder/${week}/distribution`, { credentials: 'include' });
 			if (!response.ok) return null;
 			const body = (await response.json()) as { scores?: unknown; times?: unknown; puzzles?: unknown };

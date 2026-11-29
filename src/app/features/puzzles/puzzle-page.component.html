@@ -13,7 +13,9 @@
 				type="button"
 				class="segment"
 				[class.selected]="trainer.mode() === 'rated'"
+				[class.locked]="!session.user()"
 				[attr.aria-pressed]="trainer.mode() === 'rated'"
+				[attr.title]="session.user() ? null : 'Log in to play rated puzzles'"
 				(click)="setMode('rated')"
 			>
 				Rated
@@ -142,7 +144,7 @@
 					<div class="quick-row">
 						@if (ladderStep(); as step) {
 							<span class="quick-label">Puzzle {{ step.index + 1 }} of {{ step.week.puzzles.length }}</span>
-						} @else {
+						} @else if (session.user()) {
 							<span class="quick-rating">
 								<span class="rating-label">Rating</span>
 								<span class="rating-value">
@@ -422,7 +424,7 @@
 								}
 							</div>
 
-							@if (!ladderStep() && !viewport.isMobile()) {
+							@if (!ladderStep() && !viewport.isMobile() && session.user()) {
 								<div class="rating-card">
 									<span class="rating-label">Your rating</span>
 									<span class="rating-value">

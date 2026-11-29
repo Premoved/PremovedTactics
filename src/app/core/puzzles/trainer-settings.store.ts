@@ -1,4 +1,5 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { SessionService } from '../config/session.service';
 import { ALL_LENGTHS, PuzzleFilter } from './puzzle-repository.service';
 import { TrainingMode } from './history.store';
 
@@ -42,10 +43,12 @@ export const RATED_WINDOWS: readonly number[] = [125, 250, 500, 1000];
 
 @Injectable({ providedIn: 'root' })
 export class TrainerSettingsStore {
+	private readonly session = inject(SessionService);
 	private readonly state = signal<TrainerSettings>(load());
 
 	readonly settings = this.state.asReadonly();
-	readonly mode = computed(() => this.state().mode);
+	/** Rated needs an account, as on Lichess: without one, every puzzle is practice and nothing is kept. */
+	readonly mode = computed<TrainingMode>(() => (this.session.user() ? this.state().mode : 'practice'));
 	readonly lengths = computed(() => this.state().lengths);
 
 	set<K extends keyof TrainerSettings>(key: K, value: TrainerSettings[K]): void {
@@ -75,7 +78,7 @@ export class TrainerSettingsStore {
 	/** The filter for the next puzzle: Rated centres on the solver's rating, Practice uses the range. */
 	filter(rating: number, window: number): PuzzleFilter {
 		const settings = this.state();
-		if (settings.mode === 'rated') {
+		if (this.mode() === 'rated') {
 			const centre = rating + offsetOf(settings.difficulty);
 			return { lengths: settings.lengths, minRating: centre - window, maxRating: centre + window };
 		}

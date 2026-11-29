@@ -24,6 +24,8 @@ import { MoveSoundService, soundForSan } from '../../core/sound/move-sound.servi
 import { ViewportService } from '../../core/layout/viewport.service';
 import { ALL_LENGTHS, PuzzleRepository } from '../../core/puzzles/puzzle-repository.service';
 import { Attempt, AttemptMode, HistoryStore, TrainingMode } from '../../core/puzzles/history.store';
+import { SessionService } from '../../core/config/session.service';
+import { signInUrl } from '../../core/config/premoved';
 import { LadderService, LadderWeek } from '../../core/puzzles/ladder';
 import { DIFFICULTIES, RATED_WINDOWS, TrainerSettingsStore } from '../../core/puzzles/trainer-settings.store';
 import { BoardImageService } from '../../core/board/board-image.service';
@@ -112,6 +114,7 @@ const PANEL_KEY = 'premovedtactics.panelWidth';
 export class PuzzlePageComponent implements AfterViewInit {
 	readonly prefs = inject(PreferencesStore);
 	readonly history = inject(HistoryStore);
+	readonly session = inject(SessionService);
 	readonly trainer = inject(TrainerSettingsStore);
 	readonly viewport = inject(ViewportService);
 	private readonly repository = inject(PuzzleRepository);
@@ -423,6 +426,8 @@ export class PuzzlePageComponent implements AfterViewInit {
 			void this.router.navigate([], { queryParams: { id: null, ref: null }, replaceUrl: true });
 		}
 		try {
+			await this.history.ready;
+			if (token !== this.loadToken) return;
 			const mode = this.trainer.mode();
 			const rating = this.history.rating().rating;
 			const windows = mode === 'rated' ? RATED_WINDOWS : [0];
@@ -448,6 +453,7 @@ export class PuzzlePageComponent implements AfterViewInit {
 		const token = ++this.loadToken;
 		this.reset('loading');
 		try {
+			await this.history.ready;
 			const week = await this.ladder.byNumber(weekNumber);
 			if (token !== this.loadToken) return;
 			if (!week || this.ladder.nextPuzzle(week) !== index) {
@@ -506,6 +512,7 @@ export class PuzzlePageComponent implements AfterViewInit {
 		const token = ++this.loadToken;
 		this.reset('loading');
 		try {
+			await this.history.ready;
 			const puzzle = await this.repository.byId(ref, id);
 			if (token !== this.loadToken) return;
 			if (!puzzle) {
@@ -1000,6 +1007,11 @@ export class PuzzlePageComponent implements AfterViewInit {
 	// --- toolbar ----------------------------------------------------------------------------------
 
 	setMode(mode: TrainingMode): void {
+		// Rated needs an account: without one, the button leads to Log In.
+		if (mode === 'rated' && !this.session.user()) {
+			location.assign(signInUrl(location.href));
+			return;
+		}
 		if (this.ladderStep()) {
 			this.ladderStep.set(null);
 			this.trainer.set('mode', mode);
