@@ -1,0 +1,9 @@
+# The pages meant to be found: the home page, the puzzles and the weekly ladder.
+
+User-agent: *
+Allow: /
+
+Disallow: /history
+Disallow: /settings
+
+Sitemap: https://tactics.premoved.com/sitemap.xml

@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Manual re-run.
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Clean install from package-lock.json.
+      - run: npm ci
+
+      # Fail fast.
+      - name: Types (app)
+        run: npx tsc -p tsconfig.app.json --noEmit
+
+      - name: Data tools (Python syntax)
+        run: python -m py_compile tools/*.py
+
+      # Every file the puzzle index names is in the repo, and the ladder data parses.
+      - name: Puzzle and ladder data
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          root = 'public/puzzle-data'
+          index = json.load(open(f'{root}/index.json'))
+          missing, files = [], 0
+          for length, bands in index['buckets'].items():
+              for band, bucket in bands.items():
+                  for chunk in range(bucket['chunks']):
+                      path = f'{root}/{length}/{band}/{chunk}.json'
+                      files += 1
+                      if not os.path.exists(path):
+                          missing.append(path)
+          json.load(open('public/ladder-data/ladders.json'))
+          if missing:
+              sys.exit(f'{len(missing)} puzzle files missing, e.g. {missing[:5]}')
+          print(f'{files} puzzle files present; ladders.json parses.')
+          PY
+
+      # Template type-check and budgets; piece and board assets are skipped in CI.
+      - name: Production build
+        run: npm run build
+        env:
+          PREMOVEDPREP_SKIP_ASSETS: '1'
+
+      # Advisory only.
+      - name: Audit runtime dependencies
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true

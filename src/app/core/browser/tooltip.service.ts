@@ -68,12 +68,17 @@ export class TooltipService {
 		node.textContent = anchor.dataset['tip'] ?? '';
 		document.body.appendChild(node);
 
+		// .app-tooltip is drawn by its centre-bottom point (translate(-50%, -100%)), as in PremovedPrep.
 		const target = anchor.getBoundingClientRect();
 		const own = node.getBoundingClientRect();
-		const left = clamp(target.left + target.width / 2 - own.width / 2, EDGE_PX, innerWidth - own.width - EDGE_PX);
-		const above = target.top - GAP_PX - own.height;
-		node.style.left = `${left}px`;
-		node.style.top = `${above >= EDGE_PX ? above : target.bottom + GAP_PX}px`;
+		const centre = clamp(target.left + target.width / 2, EDGE_PX + own.width / 2, innerWidth - EDGE_PX - own.width / 2);
+		node.style.left = `${centre}px`;
+		if (target.top - GAP_PX - own.height >= EDGE_PX) {
+			node.style.top = `${target.top - GAP_PX}px`;
+		} else {
+			node.style.top = `${target.bottom + GAP_PX}px`;
+			node.style.transform = 'translate(-50%, 0)';
+		}
 		this.node = node;
 		this.anchor = anchor;
 	}
