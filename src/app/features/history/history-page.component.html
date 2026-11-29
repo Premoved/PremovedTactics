@@ -1,0 +1,138 @@
+<div class="history-page">
+	<section class="section">
+		<h2 class="section-title">
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="section-icon" aria-hidden="true">
+				<path d="M3 13h2v8H3zm4-4h2v12H7zm4 6h2v6h-2zm4-10h2v16h-2zm4 6h2v10h-2z" />
+			</svg>
+			Rating
+		</h2>
+
+		<div class="cards">
+			<div class="card">
+				<span class="card-label">Rating</span>
+				<span class="card-value">{{ rating().rating }}{{ provisional() ? '?' : '' }}</span>
+				<span class="card-note">±{{ rating().deviation | number: '1.0-0' }}</span>
+			</div>
+			<div class="card">
+				<span class="card-label">Puzzles</span>
+				<span class="card-value">{{ totals().attempts }}</span>
+				<span class="card-note">{{ rating().games }} rated</span>
+			</div>
+			<div class="card">
+				<span class="card-label">Solved</span>
+				<span class="card-value">{{ totals().rate }}%</span>
+				<span class="card-note">{{ totals().solved }} of {{ totals().attempts }}</span>
+			</div>
+			<div class="card">
+				<span class="card-label">Highest</span>
+				<span class="card-value">{{ totals().best ?? '—' }}</span>
+			</div>
+			<div class="card">
+				<span class="card-label">Total time spent solving</span>
+				<span class="card-value">{{ totals().time }}</span>
+			</div>
+		</div>
+
+		@if (chart(); as c) {
+			<div class="chart">
+				<svg [attr.viewBox]="'0 0 ' + c.width + ' ' + c.height" preserveAspectRatio="none" role="img" [attr.aria-label]="'Rating over the last ' + c.count + ' rated puzzles'">
+					<polygon class="chart-area" [attr.points]="c.area" />
+					<polyline class="chart-line" [attr.points]="c.line" vector-effect="non-scaling-stroke" />
+				</svg>
+				<div class="chart-scale">
+					<span>{{ c.max }}</span>
+					<span>{{ c.min }}</span>
+				</div>
+			</div>
+		} @else {
+			<p class="empty">The rating chart appears after two rated puzzles.</p>
+		}
+	</section>
+
+	<section class="section">
+		<h2 class="section-title">
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="section-icon" aria-hidden="true">
+				<path d="M4 6h16v2H4zm0 5h10v2H4zm0 5h13v2H4z" />
+			</svg>
+			By solution length
+		</h2>
+		@if (history.byLength().length) {
+			<table class="table">
+				<thead>
+					<tr>
+						<th>Your moves</th>
+						<th>Puzzles</th>
+						<th>Solved</th>
+						<th>Average time</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (row of history.byLength(); track row.length) {
+						<tr>
+							<td>{{ lengthName(row.length) }}</td>
+							<td>{{ row.attempts }}</td>
+							<td>{{ row.solved }} <span class="muted">({{ (row.solved / row.attempts) * 100 | number: '1.0-0' }}%)</span></td>
+							<td>{{ seconds(row.averageMs) }}</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		} @else {
+			<p class="empty">Nothing yet. <a routerLink="/puzzles">Solve a puzzle</a>.</p>
+		}
+	</section>
+
+	<section class="section">
+		<h2 class="section-title">
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="section-icon" aria-hidden="true">
+				<path d="M12 2C6.49 2 2 6.49 2 12s4.49 10 10 10 10-4.49 10-10S17.51 2 12 2m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8" />
+				<path d="M13 7h-2v5.41l3.29 3.3 1.42-1.42-2.71-2.7z" />
+			</svg>
+			Recent puzzles
+		</h2>
+		@if (recent().length) {
+			<table class="table">
+				<thead>
+					<tr>
+						<th>When</th>
+						<th>Puzzle</th>
+						<th>Moves</th>
+						<th>Result</th>
+						<th>Time</th>
+						<th>Rating</th>
+						<th></th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (attempt of recent(); track attempt.at) {
+						<tr>
+							<td class="muted">{{ attempt.at | date: 'd MMM, HH:mm' }}</td>
+							<td>{{ attempt.id }} <span class="muted">· {{ attempt.puzzleRating }}</span></td>
+							<td>{{ attempt.length }}</td>
+							<td>
+								<span class="result" [class.solved]="attempt.solved" [class.failed]="!attempt.solved">
+									{{ attempt.solved ? 'Solved' : 'Failed at move ' + ((attempt.failedAt ?? 0) + 1) }}
+								</span>
+							</td>
+							<td>{{ seconds(attempt.ms) }}</td>
+							<td>
+								@if (attempt.mode === 'rated') {
+									<span [class.up]="(attempt.after ?? 0) > (attempt.before ?? 0)" [class.down]="(attempt.after ?? 0) < (attempt.before ?? 0)">
+										{{ delta(attempt.before, attempt.after) }}
+									</span>
+								} @else {
+									<span class="muted">{{ attempt.mode === 'ladder' ? 'ladder' : 'practice' }}</span>
+								}
+							</td>
+							<td>
+								<a class="link" routerLink="/puzzles" [queryParams]="{ id: attempt.id, ref: refOf(attempt.ref) }">Try again</a>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		} @else {
+			<p class="empty">No puzzles yet.</p>
+		}
+	</section>
+</div>

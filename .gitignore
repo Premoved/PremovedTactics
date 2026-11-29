@@ -1,0 +1,42 @@
+# Compiled output
+/dist
+/tmp
+/out-tsc
+
+# Node
+/node_modules
+npm-debug.log
+yarn-error.log
+
+# Angular
+/.angular
+.sass-cache/
+
+# Python (tools/)
+__pycache__/
+*.pyc
+
+# IDEs and editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.history/*
+
+# Local notes (as in PremovedPrep)
+/docs
+
+# Local environment overrides
+.env
+.env.local
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Third-party piece artwork, fetched by `npm run assets`; per-set licences, not committed.
+/public/piece
+# Board textures, fetched the same way; AGPL-3.0-or-later per lila, not committed.
+/public/board
+
+# The Lichess dump and the filter results live outside the repo, in ../PremovedTactics-data.
+# public/puzzle-data and public/ladder-data ARE committed: Cloudflare Pages serves them as they are.

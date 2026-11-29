@@ -1,0 +1,323 @@
+.ladder-page {
+	max-width: 62rem;
+	margin: 0 auto;
+	padding: 1.5rem 2rem 1.5rem;
+	box-sizing: border-box;
+}
+
+.head h1 {
+	margin: 0;
+	font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	color: var(--text-strong);
+}
+
+.dates {
+	margin: 0.3rem 0 0;
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: var(--accent-blue);
+}
+
+.rules {
+	margin: 0.4rem 0 0;
+	font-size: 0.88rem;
+	color: var(--text-muted);
+}
+
+.layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+	gap: 2.5rem;
+	margin-top: 1.4rem;
+	align-items: start;
+}
+
+// --- the climb: four rungs, one per length --------------------------------------------------------
+
+.rungs {
+	list-style: none;
+	margin: 0;
+	padding: 0 0.9rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
+	position: relative;
+
+	// The ladder's rails.
+	&::before,
+	&::after {
+		content: '';
+		position: absolute;
+		top: -0.5rem;
+		bottom: -0.5rem;
+		width: 4px;
+		border-radius: 2px;
+		background: var(--bg-border);
+	}
+
+	&::before {
+		left: 0.2rem;
+	}
+
+	&::after {
+		right: 0.2rem;
+	}
+}
+
+.rung {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.7rem 1rem;
+	border: 1px solid var(--bg-border);
+	border-radius: 10px;
+	background: var(--bg-elevated);
+}
+
+.rung-head {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.rung-range {
+	font-size: 0.75rem;
+	font-weight: 700;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.rung-moves {
+	font-size: 1rem;
+	font-weight: 700;
+	color: var(--text-strong);
+}
+
+.steps {
+	display: flex;
+	gap: 0.4rem;
+}
+
+.step {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 2rem;
+	height: 2rem;
+	border-radius: 50%;
+	border: 1.5px solid var(--bg-border);
+	box-sizing: border-box;
+	font-size: 0.82rem;
+	font-weight: 800;
+	color: var(--text-muted);
+	background: var(--bg-main, transparent);
+}
+
+.state-solved {
+	border-color: var(--accent-green);
+	background: var(--accent-green);
+	color: #ffffff;
+}
+
+.state-failed {
+	border-color: var(--accent-red);
+	background: var(--accent-red);
+	color: #ffffff;
+}
+
+.state-current {
+	border: 2px solid var(--accent-blue);
+	color: var(--accent-blue);
+}
+
+.state-locked {
+	opacity: 0.6;
+}
+
+.climb-btn {
+	margin-top: 1.1rem;
+	width: 100%;
+	padding-top: 0.75rem;
+	padding-bottom: 0.75rem;
+	font-size: 0.95rem;
+}
+
+.summary {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	margin-top: 1.1rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--bg-border);
+	border-radius: 10px;
+	background: var(--bg-elevated);
+
+	p {
+		margin: 0;
+		font-size: 0.86rem;
+		line-height: 1.5;
+		color: var(--text-muted);
+	}
+
+	.height {
+		flex: 0 0 auto;
+		font-size: 1.9rem;
+		font-weight: 800;
+		color: var(--text-strong);
+	}
+
+	.of {
+		font-size: 1.05rem;
+		font-weight: 700;
+		color: var(--text-muted);
+	}
+}
+
+// --- statistics: Wordle-style bar charts with a line at the player's own result --------------------
+
+.stats {
+	h2 {
+		margin: 0 0 0.35rem;
+		font-size: 1.05rem;
+		color: var(--text-strong);
+	}
+
+	.chart + h2 {
+		margin-top: 0.9rem;
+	}
+
+	.unit {
+		font-size: 0.75rem;
+		font-weight: 500;
+		color: var(--text-muted);
+	}
+
+}
+
+.chart {
+	display: block;
+	width: 100%;
+	height: auto;
+	max-height: 9.5rem;
+	overflow: visible;
+
+	.hit {
+		fill: transparent;
+	}
+
+	.bar-slot:hover .bar {
+		filter: brightness(1.15);
+	}
+
+	.curve-line {
+		fill: none;
+		stroke: var(--accent-fill);
+		stroke-width: 2;
+		stroke-linejoin: round;
+	}
+
+	.axis {
+		stroke: var(--bg-border);
+		stroke-width: 1;
+	}
+
+	.bar {
+		fill: color-mix(in srgb, var(--accent-fill) 35%, var(--bg-elevated));
+
+		&.zero {
+			fill: var(--bg-border);
+		}
+
+		&.mine {
+			fill: var(--accent-fill);
+		}
+	}
+
+	.count {
+		font-size: 10px;
+		font-weight: 700;
+		fill: var(--text-strong-muted);
+		text-anchor: middle;
+	}
+
+	.tick {
+		font-size: 10px;
+		fill: var(--text-muted);
+		text-anchor: middle;
+	}
+
+	.marker {
+		stroke: var(--text-strong);
+		stroke-width: 1.5;
+		stroke-dasharray: 4 3;
+	}
+
+	.marker-label {
+		font-size: 10.5px;
+		font-weight: 700;
+		fill: var(--text-strong);
+		text-anchor: middle;
+	}
+}
+
+.cards {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 0.6rem;
+	margin-top: 1rem;
+}
+
+.card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 0.55rem 0.5rem;
+	border: 1px solid var(--bg-border);
+	border-radius: 10px;
+	background: var(--bg-elevated);
+}
+
+.card-value {
+	font-size: 1.35rem;
+	font-weight: 800;
+	color: var(--text-strong);
+}
+
+.card-label {
+	font-size: 0.72rem;
+	color: var(--text-muted);
+	text-align: center;
+}
+
+.empty {
+	color: var(--text-muted);
+
+	code {
+		font-size: 0.85rem;
+	}
+}
+
+:host-context(.shell.mobile) {
+	.ladder-page {
+		padding: 1.25rem 0.9rem 3rem;
+	}
+
+	.layout {
+		grid-template-columns: 1fr;
+		gap: 1.75rem;
+	}
+
+	.rung {
+		padding: 0.6rem 0.75rem;
+	}
+
+	.step {
+		width: 1.8rem;
+		height: 1.8rem;
+	}
+}

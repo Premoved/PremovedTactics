@@ -1,0 +1,29 @@
+# Cloudflare Pages response headers.
+
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: DENY
+  # 'wasm-unsafe-eval': Stockfish. style-src 'unsafe-inline': Angular component styles and [style] bindings.
+  # connect-src: the static files, and the shared Premoved API (api.premoved.com) once it is live.
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.premoved.com; manifest-src 'self'
+
+# Hashed by the build
+/*.js
+  Cache-Control: public, max-age=31536000, immutable
+/*.css
+  Cache-Control: public, max-age=31536000, immutable
+
+# Not hashed: revalidate (the engine changes only with a package update, the data with a rebuild).
+/engine/*
+  Cache-Control: public, max-age=86400
+/puzzle-data/*
+  Cache-Control: public, max-age=3600
+/ladder-data/*
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache

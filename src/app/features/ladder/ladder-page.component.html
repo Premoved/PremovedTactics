@@ -1,0 +1,123 @@
+<ng-template #barChart let-c>
+	<svg class="chart" [attr.viewBox]="'0 0 ' + chart.width + ' ' + chart.height" role="img" aria-hidden="true">
+		<line class="axis" [attr.x1]="chart.side" [attr.x2]="chart.width - chart.side" [attr.y1]="chart.height - chart.bottom" [attr.y2]="chart.height - chart.bottom" />
+		@for (bar of c.bars; track $index) {
+			<g class="bar-slot" [attr.data-tip]="bar.tip">
+				<rect class="hit" [attr.x]="bar.x - 1" [attr.y]="chart.top" [attr.width]="bar.w + 2" [attr.height]="chart.height - chart.top - chart.bottom" />
+				<rect class="bar" [class.mine]="bar.mine" [class.zero]="bar.zero" [attr.x]="bar.x" [attr.y]="bar.y" [attr.width]="bar.w" [attr.height]="bar.h" rx="2" />
+				@if (bar.value) {
+					<text class="count" [attr.x]="bar.x + bar.w / 2" [attr.y]="bar.y - 4">{{ bar.value }}</text>
+				}
+				@if (bar.label) {
+					<text class="tick" [attr.x]="bar.x + bar.w / 2" [attr.y]="chart.height - 4">{{ bar.label }}</text>
+				}
+			</g>
+		}
+		@if (c.marker; as m) {
+			<line class="marker" [attr.x1]="m.x" [attr.x2]="m.x" [attr.y1]="chart.top - 6" [attr.y2]="chart.height - chart.bottom" />
+			<text class="marker-label" [attr.x]="m.x" [attr.y]="chart.top - 10">{{ m.label }}</text>
+		}
+	</svg>
+</ng-template>
+
+<div class="ladder-page">
+	@if (error()) {
+		<p class="empty">The weekly ladder could not be loaded. Check your connection and reload the page.</p>
+	} @else if (none()) {
+		<p class="empty">There is no ladder this week.</p>
+	} @else if (week(); as w) {
+		<header class="head">
+			<h1>Weekly ladder #{{ w.week }}</h1>
+			<p class="dates">{{ w.from | date: 'EEEE d MMMM' }} – {{ w.to | date: 'EEEE d MMMM' }}</p>
+			<p class="rules">The weekly ladder does not affect your rating.</p>
+		</header>
+
+		<div class="layout">
+			<section class="climb" aria-label="This week's ladder">
+				<ol class="rungs">
+					@for (rung of rungs(); track rung.range) {
+						<li class="rung">
+							<span class="rung-head">
+								<span class="rung-range">{{ rung.range }}</span>
+								<span class="rung-moves">{{ rung.moves }}</span>
+							</span>
+							<span class="steps">
+								@for (step of rung.steps; track step.index) {
+									<span class="step" [class]="'step state-' + step.state" [title]="step.title">
+										@switch (step.state) {
+											@case ('solved') {
+												✓
+											}
+											@case ('failed') {
+												✗
+											}
+											@default {
+												{{ step.index + 1 }}
+											}
+										}
+									</span>
+								}
+							</span>
+						</li>
+					}
+				</ol>
+
+				@if (finished()) {
+					<div class="summary">
+						<p class="height">{{ points() }}<span class="of">/{{ maxPoints() }}</span></p>
+						<p>{{ solved() }} of {{ size() }} solved</p>
+					</div>
+				} @else {
+					<button type="button" class="primary-btn climb-btn" (click)="climb()">
+						{{ progress()?.results?.length || progress()?.pendingMs ? 'Resume' : 'Start the climb' }}
+					</button>
+				}
+
+				<div class="cards">
+					<div class="card">
+						<span class="card-value">{{ ladder.weeksPlayed() }}</span>
+						<span class="card-label">Played</span>
+					</div>
+					<div class="card">
+						<span class="card-value">{{ ladder.perfectWeeks() }}</span>
+						<span class="card-label">{{ maxPoints() }}/{{ maxPoints() }}</span>
+					</div>
+					<div class="card">
+						<span class="card-value">{{ streak() }}</span>
+						<span class="card-label">Weeks in a row</span>
+					</div>
+				</div>
+			</section>
+
+			<section class="stats" aria-label="Ladder statistics">
+				<h2>This week's distribution <span class="unit">points</span></h2>
+				<ng-container *ngTemplateOutlet="barChart; context: { $implicit: scoreChart() }"></ng-container>
+
+				<h2>Solved by puzzle <span class="unit">success rate</span></h2>
+				<ng-container *ngTemplateOutlet="barChart; context: { $implicit: puzzleChart() }"></ng-container>
+
+				@if (timeChart(); as tc) {
+					<h2>Time for {{ maxPoints() }}/{{ maxPoints() }} <span class="unit">minutes</span></h2>
+					<svg class="chart" [attr.viewBox]="'0 0 ' + chart.width + ' ' + chart.height" role="img" aria-hidden="true">
+						<defs>
+							<linearGradient id="time-fill" x1="0" y1="0" x2="0" y2="1">
+								<stop offset="0%" style="stop-color: var(--accent-fill); stop-opacity: 0.4" />
+								<stop offset="100%" style="stop-color: var(--accent-fill); stop-opacity: 0.04" />
+							</linearGradient>
+						</defs>
+						<path class="curve-area" [attr.d]="tc.area" fill="url(#time-fill)" />
+						<path class="curve-line" [attr.d]="tc.line" />
+						<line class="axis" [attr.x1]="chart.side" [attr.x2]="chart.width - chart.side" [attr.y1]="chart.height - chart.bottom" [attr.y2]="chart.height - chart.bottom" />
+						@for (t of tc.ticks; track t.x) {
+							<text class="tick" [attr.x]="t.x" [attr.y]="chart.height - 4" [attr.text-anchor]="$last ? 'end' : $first ? 'start' : 'middle'">{{ t.label }}</text>
+						}
+						<line class="marker" [attr.x1]="tc.marker.x" [attr.x2]="tc.marker.x" [attr.y1]="chart.top - 6" [attr.y2]="chart.height - chart.bottom" />
+						<text class="marker-label" [attr.x]="tc.marker.x" [attr.y]="chart.top - 10">{{ tc.marker.label }}</text>
+					</svg>
+				}
+			</section>
+		</div>
+	} @else {
+		<p class="empty">Loading…</p>
+	}
+</div>
