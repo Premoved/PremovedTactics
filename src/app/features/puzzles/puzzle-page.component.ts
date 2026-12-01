@@ -155,8 +155,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 	readonly ladderStep = signal<{ week: LadderWeek; index: number } | null>(null);
 	readonly entered = signal<readonly EnteredMove[]>([]);
 	private fenStack: string[] = [];
-	/** The square of the last click or drag start, to tell a click on an own piece from a drop on it. */
-	private lastSelected: Key | null = null;
 	readonly verdict = signal<Verdict | null>(null);
 	/** While the line replays after submitting: how many plies are on the board so far. */
 	readonly revealed = signal(0);
@@ -211,7 +209,10 @@ export class PuzzlePageComponent implements AfterViewInit {
 	);
 	readonly side = computed<Color>(() => this.prepared()?.side ?? 'white');
 	readonly lineLimit = computed(() => (this.prefs.showLength() ? this.length() : OPEN_LINE_LIMIT));
-	readonly canSubmit = computed(() => this.phase() === 'input' && this.entered().length > 0);
+	// Only the whole line can be submitted: as many moves as the solution has.
+	readonly canSubmit = computed(
+		() => this.phase() === 'input' && this.length() > 0 && this.entered().length >= this.length(),
+	);
 	readonly reviewing = computed(() => this.phase() === 'result');
 	readonly atStart = computed(() => !this.current()?.parent);
 	readonly atEnd = computed(() => !this.current()?.children.length);
@@ -392,7 +393,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 			drawable: { enabled: true, visible: true, eraseOnMovablePieceClick: false, defaultSnapToValidMove: true },
 			autoCastle: true,
 			disableContextMenu: true,
-			events: { select: (key) => (this.lastSelected = key) },
 		});
 		// The engine's arrow brush, added to chessground's own (as PremovedPrep's board does).
 		this.api.state.drawable.brushes['engine'] = ENGINE_BRUSH;
@@ -634,14 +634,8 @@ export class PuzzlePageComponent implements AfterViewInit {
 		const piece = before.get(orig);
 		if (!piece) return;
 
-		// As on chess.com, a premove may land on one of your own pieces (it may be gone by then): by
-		// dragging. A click on your own piece still selects it, as everywhere else on the board.
-		if (before.get(dest)?.color === piece.color && this.lastSelected === dest) {
-			this.syncInput();
-			this.api?.selectSquare(dest);
-			return;
-		}
-
+		// As on chess.com, a premove may land on one of your own pieces (it may be gone by then), by drag
+		// or by click: with a piece picked up, a click on any square it can go to is its premove.
 		if (isPromotion(piece, dest)) {
 			this.promotion.set({ orig, dest, before, file: dest.charCodeAt(0) - 97, color: piece.color });
 			this.api?.set({ movable: { color: undefined } });
