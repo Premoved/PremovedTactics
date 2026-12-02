@@ -1,7 +1,9 @@
 <div class="history-page">
 	@if (!network.online()) {
 		<section class="section">
-			<p class="empty">History needs a connection. Practice puzzles saved on this device still work.</p>
+			<p class="empty">
+				History needs an internet connection. Check your internet connection and try again, or try solving practice puzzles offline.
+			</p>
 		</section>
 	} @else if (!session.user()) {
 		@if (session.checked()) {
