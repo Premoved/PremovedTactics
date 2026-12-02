@@ -5,15 +5,13 @@ import { PuzzleIndex, PuzzleRepository, chunkCount } from '../puzzles/puzzle-rep
 import { NetworkService } from './network.service';
 import { OfflineSet, OfflineSetState, PUZZLE_CACHE } from './offline-set';
 
-/** The sizes offered for the app on this device, in MB; 0 keeps no puzzles. */
+/** The sizes offered for the puzzle set kept on this device, in MB; 0 keeps no puzzles. */
 export const OFFLINE_LIMITS_MB: readonly number[] = [0, 25, 50, 100, 200];
 const DEFAULT_LIMIT_MB = 50;
 const LIMIT_KEY = 'premovedtactics.offline-limit';
 
 /** The cache the service worker keeps the engine in (public/sw.js). */
 const ENGINE_CACHE = 'tactics-engine';
-/** The app itself, its pieces, boards and sounds, and the engine: taken from the limit before the puzzles. */
-const APP_RESERVE_BYTES = 10_000_000;
 /** Measured on the puzzle files: the longer the solution, the longer the line. */
 const BYTES_PER_PUZZLE: Readonly<Record<number, number>> = { 2: 175, 3: 189, 4: 205, 5: 219 };
 /** The saved puzzles are swapped for new ones once a week, when there is a connection. */
@@ -130,7 +128,7 @@ export class OfflineStore {
 		const rotate = !current || now - current.rotatedAt > ROTATE_MS;
 		const rotation = current ? current.rotation + (rotate ? 1 : 0) : 0;
 		const rotatedAt = rotate ? now : (current?.rotatedAt ?? now);
-		const target = allocate(index, limit * 1_000_000 - APP_RESERVE_BYTES, rotation);
+		const target = allocate(index, limit * 1_000_000, rotation);
 
 		const cache = await caches.open(PUZZLE_CACHE);
 		await cache.put(puzzleDataUrl('index'), new Response(JSON.stringify(index), { headers: { 'Content-Type': 'application/json' } }));
