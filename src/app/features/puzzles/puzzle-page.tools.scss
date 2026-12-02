@@ -227,7 +227,7 @@ $sq: var(--square-size, 64px);
 
 // --- phones: a status row above the board and the actions in a bar at the bottom ---------------------
 
-// The rest of the phone layout (see puzzle-page.component.scss): the board in place, the panel scrolling.
+// The rest of the phone layout (see puzzle-page.component.scss): while solving the board stays in place and the panel scrolls.
 :host-context(.shell.mobile) {
 	.board-controls,
 	.board-actions-row {
@@ -280,6 +280,23 @@ $sq: var(--square-size, 64px);
 	.info,
 	.notice {
 		padding: 0.6rem 0.75rem 0.9rem;
+	}
+
+	// After submitting there is more to read than fits under the board: the whole page scrolls instead
+	// of the panel, and only the bottom bar stays in place.
+	&.page-scroll {
+		height: auto;
+		min-height: calc(100dvh - var(--mobile-header-height, 3.7rem));
+
+		.panel {
+			flex: 1 0 auto;
+			height: auto;
+			overflow: visible;
+		}
+
+		.tab-strip {
+			position: static;
+		}
 	}
 }
 

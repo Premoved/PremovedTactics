@@ -110,6 +110,8 @@ const PANEL_KEY = 'premovedtactics.panelWidth';
 	providers: [EngineStore],
 	templateUrl: './puzzle-page.component.html',
 	styleUrls: ['./puzzle-page.component.scss', './puzzle-page.tools.scss'],
+	// On a phone, after submitting, the whole page scrolls; only the bottom bar stays in place.
+	host: { '[class.page-scroll]': "viewport.isMobile() && phase() === 'result'" },
 })
 export class PuzzlePageComponent implements AfterViewInit {
 	readonly prefs = inject(PreferencesStore);
