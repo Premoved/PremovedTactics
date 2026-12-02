@@ -23,6 +23,7 @@ import { PreferencesStore } from '../../core/services/preferences.store';
 import { MoveSoundService, soundForSan } from '../../core/sound/move-sound.service';
 import { ViewportService } from '../../core/layout/viewport.service';
 import { NetworkService } from '../../core/offline/network.service';
+import { OfflineStore } from '../../core/offline/offline.store';
 import { ALL_LENGTHS, PuzzleRepository } from '../../core/puzzles/puzzle-repository.service';
 import { Attempt, AttemptMode, HistoryStore, TrainingMode } from '../../core/puzzles/history.store';
 import { SessionService } from '../../core/config/session.service';
@@ -121,6 +122,7 @@ export class PuzzlePageComponent implements AfterViewInit {
 	readonly trainer = inject(TrainerSettingsStore);
 	readonly viewport = inject(ViewportService);
 	readonly network = inject(NetworkService);
+	readonly offline = inject(OfflineStore);
 	private readonly repository = inject(PuzzleRepository);
 	private readonly sounds = inject(MoveSoundService);
 	private readonly route = inject(ActivatedRoute);
@@ -1018,6 +1020,13 @@ export class PuzzlePageComponent implements AfterViewInit {
 	}
 
 	// --- toolbar ----------------------------------------------------------------------------------
+
+	/** Help opens in a new tab on the site; in the installed app it stays in the app (a new tab would be the browser). */
+	openHelp(event: MouseEvent): void {
+		if (!this.offline.installed()) return;
+		event.preventDefault();
+		void this.router.navigate(['/'], { fragment: 'how-to-solve' });
+	}
 
 	setMode(mode: TrainingMode): void {
 		// Rated needs a connection: offline, every puzzle is practice.

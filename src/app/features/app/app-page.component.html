@@ -16,10 +16,20 @@
 			<p class="installed">Installed on this device.</p>
 		} @else {
 			<button type="button" class="primary-btn install" (click)="install()">Install PremovedTactics</button>
-			@if (hint(); as text) {
-				<p class="how">{{ text }}</p>
+			@if (hint(); as h) {
+				<p class="how">
+					{{ h.before }}
+					@for (link of h.links; track link.label; let last = $last) {
+						<a [attr.href]="link.external ? link.url : '#'" (click)="open(link, $event)">{{ link.label }}</a
+						>{{ last ? h.after : ' or ' }}
+					}
+				</p>
 			}
 		}
+		<p class="fine">
+			The app is installed by your browser, not downloaded from a store. It opens in its own window, with its own icon, updates with the site, and can
+			be removed like any other app.
+		</p>
 	</section>
 
 	<section class="block">

@@ -50,6 +50,11 @@ h1 {
 	line-height: 1.6;
 }
 
+.how a {
+	color: var(--accent-blue);
+	font-weight: 600;
+}
+
 .installed {
 	margin: 0 0 0.75rem;
 	color: var(--accent-green);

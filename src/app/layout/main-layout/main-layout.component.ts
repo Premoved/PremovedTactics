@@ -11,6 +11,7 @@ import { HISTORY_ICON, LADDER_ICON, PUZZLE_ICON } from '../../shared/icons/nav-i
 import { ACCOUNT_URL, TERMS_URL, signInUrl, signOutUrl } from '../../core/config/premoved';
 import { SessionService } from '../../core/config/session.service';
 import { fitOnScreen } from '../../core/browser/menu-placement';
+import { OfflineStore } from '../../core/offline/offline.store';
 
 interface NavContextMenu {
 	readonly path: string;
@@ -51,6 +52,7 @@ export class MainLayoutComponent {
 
 	readonly supportUrl = environment.supportUrl;
 	readonly session = inject(SessionService);
+	private readonly offline = inject(OfflineStore);
 
 	private readonly url = signal(this.router.url);
 
@@ -161,6 +163,8 @@ export class MainLayoutComponent {
 	readonly navContextMenu = signal<NavContextMenu | null>(null);
 
 	onNavContextMenu(event: MouseEvent, path: string): void {
+		// In the installed app a new tab would open in the browser, outside the app: no such menu there.
+		if (this.offline.installed()) return;
 		event.preventDefault();
 		// Stops the document:click listener below from closing this menu the instant it opens.
 		event.stopPropagation();

@@ -229,6 +229,13 @@ $sq: var(--square-size, 64px);
 
 // The rest of the phone layout (see puzzle-page.component.scss): while solving the board stays in place and the panel scrolls.
 :host-context(.shell.mobile) {
+	// On a tablet held upright the board would take the whole width and push the scoresheet off the screen:
+	// it keeps room for the bars and two rows of moves. Never below 20rem (a phone held sideways scrolls).
+	.board-column {
+		align-self: center;
+		width: max(min(100%, 20rem), min(100%, calc(100dvh - var(--mobile-header-height, 3.7rem) - 17rem)));
+	}
+
 	.board-controls,
 	.board-actions-row {
 		padding: 4px 4px 0;

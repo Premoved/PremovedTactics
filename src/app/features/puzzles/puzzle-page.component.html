@@ -190,7 +190,8 @@
 							href="/#how-to-solve"
 							target="_blank"
 							rel="noopener"
-							title="How to solve (opens in a new tab)"
+							[attr.title]="offline.installed() ? 'How to solve' : 'How to solve (opens in a new tab)'"
+							(click)="openHelp($event)"
 							aria-label="How to solve"
 							>?</a
 						>
@@ -243,7 +244,14 @@
 
 				<p class="board-hint">
 					<span>Your premoves are marked with red squares.</span>
-					<a class="help-link" href="/#how-to-solve" target="_blank" rel="noopener" title="How to solve (opens in a new tab)"><span class="help-mark" aria-hidden="true">?</span>Help</a>
+					<a
+						class="help-link"
+						href="/#how-to-solve"
+						target="_blank"
+						rel="noopener"
+						[attr.title]="offline.installed() ? 'How to solve' : 'How to solve (opens in a new tab)'"
+						(click)="openHelp($event)"
+						><span class="help-mark" aria-hidden="true">?</span>Help</a>
 				</p>
 			</div>
 
