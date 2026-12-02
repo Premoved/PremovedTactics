@@ -486,3 +486,12 @@ $sq: var(--square-size, 64px);
 		display: none;
 	}
 }
+
+// Without a connection: Practice puzzles come from those saved on this device.
+.tactics-toolbar .offline-chip {
+	margin-right: 0.5rem;
+}
+
+.status-row .offline-chip {
+	flex: 0 0 auto;
+}

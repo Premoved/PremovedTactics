@@ -1,0 +1,17 @@
+{
+	"id": "/",
+	"name": "PremovedTactics",
+	"short_name": "Tactics",
+	"description": "A chess tactics trainer built on forced combinations: find the forced sequence and premove the entire solution.",
+	"start_url": "/puzzles",
+	"scope": "/",
+	"display": "standalone",
+	"background_color": "#f5f4f0",
+	"theme_color": "#f5f4f0",
+	"categories": ["games", "education"],
+	"icons": [
+		{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+		{ "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+		{ "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+	]
+}

@@ -26,7 +26,7 @@ import shutil
 import sys
 import tempfile
 
-CHUNK = 5000
+CHUNK = 500
 SEED = 20261125
 
 

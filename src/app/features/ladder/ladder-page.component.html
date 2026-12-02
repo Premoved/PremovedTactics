@@ -21,7 +21,9 @@
 </ng-template>
 
 <div class="ladder-page">
-	@if (error()) {
+	@if (!network.online()) {
+		<p class="empty">The weekly ladder needs a connection. Practice puzzles saved on this device still work.</p>
+	} @else if (error()) {
 		<p class="empty">The weekly ladder could not be loaded. Check your connection and reload the page.</p>
 	} @else if (none()) {
 		<p class="empty">There is no ladder this week.</p>

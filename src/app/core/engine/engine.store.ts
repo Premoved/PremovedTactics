@@ -349,3 +349,8 @@ function baseUrl(): string {
 	const base = document.baseURI;
 	return base.endsWith('/') ? base : `${base}/`;
 }
+
+/** The engine the player chose, or the default: the one to keep for offline use. */
+export function storedEngine(): EngineDefinition {
+	return engineById(readStored()?.engine ?? DEFAULT_ENGINE_ID);
+}

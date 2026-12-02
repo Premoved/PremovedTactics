@@ -28,6 +28,12 @@
 /index.html
   Cache-Control: no-cache
 
+# The service worker and the app manifest: checked on every visit, so an update reaches the installed app.
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+
 # premoved.com's Third-party page reads this app's notices.
 /licenses/*
   Access-Control-Allow-Origin: https://premoved.com

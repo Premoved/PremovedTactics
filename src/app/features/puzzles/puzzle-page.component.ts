@@ -22,6 +22,7 @@ import { Color, Key, MoveMetadata, Piece, Pieces, Role } from '@lichess-org/ches
 import { PreferencesStore } from '../../core/services/preferences.store';
 import { MoveSoundService, soundForSan } from '../../core/sound/move-sound.service';
 import { ViewportService } from '../../core/layout/viewport.service';
+import { NetworkService } from '../../core/offline/network.service';
 import { ALL_LENGTHS, PuzzleRepository } from '../../core/puzzles/puzzle-repository.service';
 import { Attempt, AttemptMode, HistoryStore, TrainingMode } from '../../core/puzzles/history.store';
 import { SessionService } from '../../core/config/session.service';
@@ -119,6 +120,7 @@ export class PuzzlePageComponent implements AfterViewInit {
 	readonly session = inject(SessionService);
 	readonly trainer = inject(TrainerSettingsStore);
 	readonly viewport = inject(ViewportService);
+	readonly network = inject(NetworkService);
 	private readonly repository = inject(PuzzleRepository);
 	private readonly sounds = inject(MoveSoundService);
 	private readonly route = inject(ActivatedRoute);
@@ -184,18 +186,33 @@ export class PuzzlePageComponent implements AfterViewInit {
 	readonly allLengths = ALL_LENGTHS;
 	readonly promotionRoles = PROMOTION_ROLES;
 	/** The Practice rating slider: the whole set's range, and the part chosen. */
+	/**
+	 * Where the two rating thumbs were left. Either thumb can pass the other: the range is always the lower
+	 * and the higher of the two, so the thumbs never lock against each other.
+	 */
+	private readonly thumbs = signal<{ readonly a: number; readonly b: number } | null>(null);
+
 	readonly ratingRange = computed(() => {
 		const bounds = this.repository.ratingBounds();
 		if (!bounds) return null;
 		const settings = this.trainer.settings();
 		const span = Math.max(1, bounds.max - bounds.min);
-		const from = Math.max(bounds.min, Math.min(bounds.max, settings.minRating ?? bounds.min));
-		const to = Math.max(from, Math.min(bounds.max, settings.maxRating ?? bounds.max));
+		const clamp = (value: number) => Math.max(bounds.min, Math.min(bounds.max, value));
+		const low = clamp(settings.minRating ?? bounds.min);
+		const high = clamp(settings.maxRating ?? bounds.max);
+		const from = Math.min(low, high);
+		const to = Math.max(low, high);
+		// The thumbs as placed, while they still describe the saved range; otherwise the range's two ends.
+		const placed = this.thumbs();
+		const ends = placed && rangeEnds(placed.a, placed.b, bounds);
+		const matches = placed && ends && ends.from === (settings.minRating ?? null) && ends.to === (settings.maxRating ?? null);
 		return {
 			min: bounds.min,
 			max: bounds.max,
 			from,
 			to,
+			a: matches ? placed.a : from,
+			b: matches ? placed.b : to,
 			fromPercent: ((from - bounds.min) / span) * 100,
 			toPercent: ((to - bounds.min) / span) * 100,
 		};
@@ -1003,6 +1020,8 @@ export class PuzzlePageComponent implements AfterViewInit {
 	// --- toolbar ----------------------------------------------------------------------------------
 
 	setMode(mode: TrainingMode): void {
+		// Rated needs a connection: offline, every puzzle is practice.
+		if (mode === 'rated' && !this.network.online()) return;
 		// Rated needs an account: without one, the button leads to Log In.
 		if (mode === 'rated' && !this.session.user()) {
 			location.assign(signInUrl(location.href));
@@ -1028,18 +1047,15 @@ export class PuzzlePageComponent implements AfterViewInit {
 		this.filterOpen.update((open) => !open);
 	}
 
-	setRating(which: 'minRating' | 'maxRating', raw: string): void {
+	setRating(thumb: 'a' | 'b', raw: string): void {
 		const range = this.ratingRange();
 		const value = Number(raw);
 		if (!range || !Number.isFinite(value)) return;
-		// The ends of the slider mean "no limit", so a rebuilt set with new extremes is still covered.
-		if (which === 'minRating') {
-			const from = Math.min(value, range.to);
-			this.trainer.set('minRating', from <= range.min ? null : from);
-		} else {
-			const to = Math.max(value, range.from);
-			this.trainer.set('maxRating', to >= range.max ? null : to);
-		}
+		const placed = { a: range.a, b: range.b, [thumb]: value };
+		this.thumbs.set(placed);
+		const ends = rangeEnds(placed.a, placed.b, range);
+		this.trainer.set('minRating', ends.from);
+		this.trainer.set('maxRating', ends.to);
 	}
 
 	@HostListener('document:click', ['$event'])
@@ -1245,4 +1261,20 @@ function readPanelWidth(): number {
 	} catch {
 		return 36;
 	}
+}
+
+/** The rating slider's step: a thumb within one step of an end is at that end. */
+const RATING_STEP = 10;
+
+/**
+ * The saved range for two thumbs, whichever is lower. The ends of the slider mean "no limit" (null), so a
+ * rebuilt set with new extremes is still covered.
+ */
+function rangeEnds(a: number, b: number, bounds: { min: number; max: number }): { from: number | null; to: number | null } {
+	const from = Math.min(a, b);
+	const to = Math.max(a, b);
+	return {
+		from: from <= bounds.min ? null : from,
+		to: to + RATING_STEP > bounds.max ? null : to,
+	};
 }

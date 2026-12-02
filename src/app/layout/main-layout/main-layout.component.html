@@ -166,6 +166,21 @@
 					<span class="nav-label">History</span>
 				</a>
 
+				<div class="app-slot">
+					<a
+						routerLink="/app"
+						(contextmenu)="onNavContextMenu($event, '/app')"
+						routerLinkActive="active"
+						class="nav-item"
+						(mouseenter)="showRailTooltip($event)"
+						(mouseleave)="hideRailTooltip()"
+						(focus)="showRailTooltip($event)"
+						(blur)="hideRailTooltip()"
+					>
+						<app-tactics-app-logo class="icon logo"></app-tactics-app-logo>
+						<span class="nav-label">PremovedTactics App</span>
+					</a>
+				</div>
 			</nav>
 
 			<div class="sidebar-footer">

@@ -13,9 +13,10 @@
 				type="button"
 				class="segment"
 				[class.selected]="trainer.mode() === 'rated'"
-				[class.locked]="!session.user()"
+				[class.locked]="!session.user() || !network.online()"
 				[attr.aria-pressed]="trainer.mode() === 'rated'"
-				[attr.title]="session.user() ? null : 'Log in to play rated puzzles'"
+				[attr.aria-disabled]="!network.online()"
+				[attr.title]="!network.online() ? 'Rated puzzles need a connection' : session.user() ? null : 'Log in to play rated puzzles'"
 				(click)="setMode('rated')"
 			>
 				Rated
@@ -63,21 +64,21 @@
 								<div class="dual-track" aria-hidden="true"></div>
 								<input
 									type="range"
-									aria-label="Lowest puzzle rating"
+									aria-label="One end of the puzzle rating range"
 									[min]="range.min"
 									[max]="range.max"
 									step="10"
-									[value]="range.from"
-									(input)="setRating('minRating', $any($event.target).value)"
+									[value]="range.a"
+									(input)="setRating('a', $any($event.target).value)"
 								/>
 								<input
 									type="range"
-									aria-label="Highest puzzle rating"
+									aria-label="Other end of the puzzle rating range"
 									[min]="range.min"
 									[max]="range.max"
 									step="10"
-									[value]="range.to"
-									(input)="setRating('maxRating', $any($event.target).value)"
+									[value]="range.b"
+									(input)="setRating('b', $any($event.target).value)"
 								/>
 							</div>
 							<div class="dual-values">
@@ -115,6 +116,10 @@
 	}
 
 	<span class="spacer"></span>
+
+	@if (!network.online() && !viewport.isMobile()) {
+		<ng-container *ngTemplateOutlet="offlineChip"></ng-container>
+	}
 
 	<span class="clock" [class.running]="phase() === 'input'" aria-label="Thinking time">
 		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -167,6 +172,9 @@
 							}
 						}
 						<span class="spacer"></span>
+						@if (!network.online()) {
+							<ng-container *ngTemplateOutlet="offlineChip"></ng-container>
+						}
 						@if (!ladderStep() && session.user()) {
 							<span class="status-rating" title="Your rating">
 								{{ playerRating().rating }}{{ provisional() ? '?' : '' }}
@@ -535,6 +543,11 @@
 		<ng-container *ngTemplateOutlet="primaryAction"></ng-container>
 	</div>
 }
+
+<!-- Without a connection: beside the clock, or in the status row on phones. -->
+<ng-template #offlineChip>
+	<span class="chip-static offline-chip" title="No connection: Practice puzzles saved on this device">Offline</span>
+</ng-template>
 
 <ng-template #engineOutput>
 	@if (engineSettingsOpen()) {

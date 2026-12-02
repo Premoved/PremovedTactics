@@ -26,6 +26,8 @@ export class SessionService {
 	private token: string | null = null;
 	private expiresAt = 0;
 	private renewing: Promise<boolean> | null = null;
+	/** The API could not be reached at the last try: asked again when the connection comes back. */
+	private unreachable = false;
 
 	readonly user = this.state.asReadonly();
 
@@ -37,6 +39,9 @@ export class SessionService {
 
 	constructor() {
 		this.ready = (PREMOVED_API ? this.renew().then(() => undefined) : Promise.resolve()).then(() => this.checked.set(true));
+		window.addEventListener('online', () => {
+			if (PREMOVED_API && this.unreachable && !this.state()) void this.renew();
+		});
 	}
 
 	/**
@@ -67,6 +72,7 @@ export class SessionService {
 	private renew(): Promise<boolean> {
 		this.renewing ??= fetch(`${PREMOVED_API}/auth/refresh`, { method: 'POST', credentials: 'include' })
 			.then(async (response) => {
+				this.unreachable = false;
 				if (!response.ok) {
 					this.signedOut();
 					return false;
@@ -79,6 +85,7 @@ export class SessionService {
 			})
 			.catch(() => {
 				// Unreachable: nothing is known about the session, so nobody is treated as signed in.
+				this.unreachable = true;
 				if (!this.token) this.signedOut();
 				return false;
 			})

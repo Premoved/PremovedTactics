@@ -4,6 +4,7 @@ import { NavigationEnd, NavigationStart, Router, RouterLink, RouterLinkActive, R
 import { ThemeService } from '../../core/services/theme.service';
 import { ViewportService } from '../../core/layout/viewport.service';
 import { TacticsLogoComponent } from '../../shared/logo/tactics-logo.component';
+import { TacticsAppLogoComponent } from '../../shared/logo/tactics-app-logo.component';
 import { environment } from '../../../environments/environment';
 import { IconComponent } from '../../shared/icons/icon.component';
 import { HISTORY_ICON, LADDER_ICON, PUZZLE_ICON } from '../../shared/icons/nav-icons';
@@ -36,6 +37,7 @@ interface RailTooltip {
 		RouterLinkActive,
 		RouterOutlet,
 		TacticsLogoComponent,
+		TacticsAppLogoComponent,
 		IconComponent,
 	],
 	templateUrl: './main-layout.component.html',

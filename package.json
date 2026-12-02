@@ -10,7 +10,7 @@
     "start": "ng serve",
     "prebuild": "npm run assets",
     "build": "ng build",
-    "postbuild": "node tools/collect-licenses.mjs",
+    "postbuild": "node tools/collect-licenses.mjs && node tools/build-sw.mjs",
     "watch": "ng build --watch --configuration development",
     "puzzles": "python tools/build_puzzle_data.py ../PremovedTactics-data/rezultate/nucleu_premove_A2plus_si_B.csv ../PremovedTactics-data/rezultate/nivel_C_verificat.csv public/puzzle-data --exclude public/ladder-data/ids.txt",
     "assets:pieces": "node tools/fetch-lichess-pieces.mjs",

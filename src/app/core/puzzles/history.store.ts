@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { SessionService } from '../config/session.service';
 import { LadderService } from './ladder';
 import { INITIAL_RATING, PlayerRating, ratePuzzle } from './rating';
@@ -61,6 +61,15 @@ export class HistoryStore {
 
 	/** Settled once the rating, history and ladder shown are the right ones: the account's or this browser's. */
 	readonly ready: Promise<void> = this.connect();
+	private connected = false;
+
+	constructor() {
+		// Signed in after the start: the app opened offline, and the connection came back.
+		effect(() => {
+			const user = this.session.user();
+			if (user && this.connected && this.account === null) void this.connectAccount(user.id);
+		});
+	}
 
 	readonly ratedAttempts = computed(() => this.attemptList().filter((attempt) => attempt.mode === 'rated'));
 
@@ -162,13 +171,18 @@ export class HistoryStore {
 		const user = this.session.user();
 		if (!user) {
 			void this.api.flushAnonymous();
-			return;
+		} else {
+			await this.connectAccount(user.id);
 		}
+		this.connected = true;
+	}
+
+	private async connectAccount(account: number): Promise<void> {
 		try {
-			await this.api.flush(user.id);
+			await this.api.flush(account);
 			const data = await this.api.me();
 			if (!data) return;
-			this.adopt(user.id, data);
+			this.adopt(account, data);
 		} catch {
 			// The API is unreachable: this browser's data stays on screen, and nothing is sent.
 		}

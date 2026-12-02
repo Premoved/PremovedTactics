@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Router } from '@angular/router';
+import { NetworkService } from '../../core/offline/network.service';
 import {
 	LadderDistribution,
 	LadderResult,
@@ -71,6 +72,7 @@ const PLOT_H = CHART.height - CHART.top - CHART.bottom;
 })
 export class LadderPageComponent {
 	readonly ladder = inject(LadderService);
+	readonly network = inject(NetworkService);
 	private readonly router = inject(Router);
 	readonly chart = CHART;
 

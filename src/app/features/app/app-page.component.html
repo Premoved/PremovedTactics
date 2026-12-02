@@ -1,0 +1,41 @@
+<section class="page">
+	<header class="intro">
+		<app-tactics-app-logo class="mark"></app-tactics-app-logo>
+		<div>
+			<h1>PremovedTactics App</h1>
+			<p>
+				This site, installed as an app on your phone or computer. Practice puzzles and the engine also work without a connection; Rated puzzles, the
+				weekly ladder and History need one.
+			</p>
+		</div>
+	</header>
+
+	<section class="block">
+		<p class="eyebrow">Install</p>
+		@if (offline.installed()) {
+			<p class="installed">Installed on this device.</p>
+		} @else if (offline.canPrompt()) {
+			<button type="button" class="primary-btn install" (click)="offline.install()">Install PremovedTactics</button>
+		} @else if (offline.ios) {
+			<p class="how">In Safari, tap Share, then Add to Home Screen.</p>
+		} @else {
+			<p class="how">In Chrome or Edge, choose Install in the address bar or in the browser menu (on a phone: Add to Home screen).</p>
+		}
+		<p class="fine">There is nothing to download from a store: the browser installs the app, and it updates with the site.</p>
+	</section>
+
+	<section class="block">
+		<p class="eyebrow">Offline puzzles</p>
+		<p class="how">
+			How much of this device the app may use: the app, the engine, and as many Practice puzzles as fit, spread over every length and rating.
+		</p>
+		<div class="segmented">
+			@for (mb of limits; track mb) {
+				<button type="button" class="segment" [class.selected]="offline.limitMb() === mb" (click)="offline.setLimit(mb)">
+					{{ mb ? mb + ' MB' : 'Off' }}
+				</button>
+			}
+		</div>
+		<p class="fine">{{ status() }}</p>
+	</section>
+</section>

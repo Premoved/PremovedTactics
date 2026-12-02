@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { SessionService } from '../config/session.service';
+import { NetworkService } from '../offline/network.service';
 import { ALL_LENGTHS, PuzzleFilter } from './puzzle-repository.service';
 import { TrainingMode } from './history.store';
 
@@ -44,11 +45,15 @@ export const RATED_WINDOWS: readonly number[] = [125, 250, 500, 1000];
 @Injectable({ providedIn: 'root' })
 export class TrainerSettingsStore {
 	private readonly session = inject(SessionService);
+	private readonly network = inject(NetworkService);
 	private readonly state = signal<TrainerSettings>(load());
 
 	readonly settings = this.state.asReadonly();
-	/** Rated needs an account, as on Lichess: without one, every puzzle is practice and nothing is kept. */
-	readonly mode = computed<TrainingMode>(() => (this.session.user() ? this.state().mode : 'practice'));
+	/**
+	 * Rated needs an account, as on Lichess: without one, every puzzle is practice and nothing is kept.
+	 * It needs a connection too: offline, every puzzle is practice.
+	 */
+	readonly mode = computed<TrainingMode>(() => (this.session.user() && this.network.online() ? this.state().mode : 'practice'));
 	readonly lengths = computed(() => this.state().lengths);
 
 	set<K extends keyof TrainerSettings>(key: K, value: TrainerSettings[K]): void {

@@ -1,5 +1,9 @@
 <div class="history-page">
-	@if (!session.user()) {
+	@if (!network.online()) {
+		<section class="section">
+			<p class="empty">History needs a connection. Practice puzzles saved on this device still work.</p>
+		</section>
+	} @else if (!session.user()) {
 		@if (session.checked()) {
 			<section class="section">
 				<p class="empty">Log in to keep your rating and puzzle history.</p>

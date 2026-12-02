@@ -241,6 +241,12 @@ nav {
 		opacity 0.16s ease;
 }
 
+/* "PremovedTactics App" is longer than the menu is wide: on two lines. */
+.app-slot .nav-label {
+	white-space: normal;
+	line-height: 1.25;
+}
+
 .sidebar-footer {
 	width: 100%;
 	padding: 0.6rem 1rem 0;

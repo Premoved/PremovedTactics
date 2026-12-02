@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HistoryStore } from '../../core/puzzles/history.store';
 import { SessionService } from '../../core/config/session.service';
+import { NetworkService } from '../../core/offline/network.service';
 import { signInUrl } from '../../core/config/premoved';
 import { isProvisional } from '../../core/puzzles/rating';
 import { refKey } from '../../core/puzzles/puzzle.model';
@@ -26,6 +27,7 @@ const PAD = 8;
 export class HistoryPageComponent {
 	readonly history = inject(HistoryStore);
 	readonly session = inject(SessionService);
+	readonly network = inject(NetworkService);
 
 	signInUrl(): string {
 		return signInUrl(location.href);

@@ -1,0 +1,86 @@
+// The layout of PremovedPrep's App page.
+.page {
+	max-width: 64rem;
+	padding: 2rem 1.75rem 3rem;
+	margin: 0 auto;
+	--logo-cutout-color: var(--bg-main);
+}
+
+.intro {
+	display: flex;
+	gap: 1.1rem;
+	align-items: flex-start;
+	margin-bottom: 1.5rem;
+}
+
+.intro .mark {
+	width: 3.75rem;
+	height: 3.75rem;
+	flex-shrink: 0;
+}
+
+h1 {
+	margin: 0 0 0.35rem;
+	font-size: 1.45rem;
+}
+
+.intro p {
+	margin: 0;
+	color: var(--text-muted);
+	line-height: 1.6;
+	max-width: 48rem;
+}
+
+.block {
+	margin-top: 2.25rem;
+}
+
+.eyebrow {
+	margin: 0 0 0.6rem;
+	font-size: clamp(0.85rem, 1.2vw, 1rem);
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--logo-accent-color);
+}
+
+.how {
+	margin: 0 0 0.75rem;
+	max-width: 48rem;
+	line-height: 1.6;
+}
+
+.installed {
+	margin: 0 0 0.75rem;
+	color: var(--accent-green);
+	font-weight: 600;
+}
+
+.install {
+	margin-bottom: 0.75rem;
+}
+
+.fine {
+	margin: 0.75rem 0 0;
+	max-width: 48rem;
+	color: var(--text-muted);
+	font-size: 0.85rem;
+	line-height: 1.55;
+}
+
+@media (max-width: 899.98px) {
+	.page {
+		padding: 1.25rem 1rem 2rem;
+	}
+
+	.segmented {
+		display: flex;
+		width: 100%;
+	}
+
+	.segment {
+		flex: 1;
+		padding-left: 0;
+		padding-right: 0;
+	}
+}

@@ -28,6 +28,11 @@ export const routes: Routes = [
 				title: 'History · PremovedTactics',
 			},
 			{
+				path: 'app',
+				loadComponent: () => import('./features/app/app-page.component').then((m) => m.AppPageComponent),
+				title: 'PremovedTactics App · PremovedTactics',
+			},
+			{
 				path: 'settings',
 				loadComponent: () => import('./features/settings/settings-page.component').then((m) => m.SettingsPageComponent),
 				title: 'Preferences · PremovedTactics',
