@@ -35,6 +35,11 @@ export interface LengthStats {
 	readonly averageMs: number;
 }
 
+/** Signed out: Practice's level on this device, which follows the results (not a rating, nothing is sent). */
+const PRACTICE_LEVEL_KEY = 'premovedtactics.practice-level';
+/** The account's last rating seen on this device, for Practice when the app opens offline. */
+const LAST_RATING_KEY = 'premovedtactics.last-rating';
+
 /** Kept in the browser before accounts existed; removed on the next visit. */
 const OLD_KEYS = ['premovedtactics.rating', 'premovedtactics.attempts', 'premovedtactics.seen'];
 const MAX_ATTEMPTS = 5000;
@@ -58,6 +63,19 @@ export class HistoryStore {
 
 	readonly rating = this.ratingState.asReadonly();
 	readonly attempts = this.attemptList.asReadonly();
+
+	private readonly practiceLevel = signal<PlayerRating>(readRating(PRACTICE_LEVEL_KEY) ?? INITIAL_RATING);
+	/** Signed in, but the app opened offline: the account's rating as last seen here. */
+	private readonly offlineRating = signal<number | null>(null);
+
+	/**
+	 * Where Practice draws from when no rating range is chosen: the account's rating; offline, the last one
+	 * seen on this device; signed out, a level of this device that moves with the results.
+	 */
+	readonly practiceRating = computed(() =>
+		Math.round(this.session.user() ? this.ratingState().rating : (this.offlineRating() ?? this.practiceLevel().rating)),
+	);
+	readonly practiceFollowsResults = computed(() => !this.session.user() && this.offlineRating() === null);
 
 	/** Settled once the rating, history and ladder shown are the right ones: the account's or this browser's. */
 	readonly ready: Promise<void> = this.connect();
@@ -102,7 +120,8 @@ export class HistoryStore {
 	 * from History can never be farmed.
 	 */
 	record(puzzle: Puzzle, length: number, solved: boolean, failedAt: number | null, ms: number, mode: AttemptMode): Attempt {
-		const rated = mode === 'rated' && !this.hasAttempted(puzzle.id);
+		const first = !this.hasAttempted(puzzle.id);
+		const rated = mode === 'rated' && first;
 		const before = this.ratingState();
 		const after = rated ? ratePuzzle(before, puzzle.rating, solved, puzzle.deviation) : before;
 		const clientId = this.account !== null ? randomId() : undefined;
@@ -122,7 +141,13 @@ export class HistoryStore {
 			...(clientId ? { clientId } : {}),
 		};
 
-		if (rated) this.ratingState.set(after);
+		if (rated) this.setRating(after);
+		if (mode === 'practice' && first && this.practiceFollowsResults()) {
+			// Signed out, Practice adapts: the level moves like a rating, from the first try at each puzzle.
+			const level = ratePuzzle(this.practiceLevel(), puzzle.rating, solved, puzzle.deviation);
+			this.practiceLevel.set(level);
+			saveRating(PRACTICE_LEVEL_KEY, level);
+		}
 		const list = [attempt, ...this.attemptList()].slice(0, MAX_ATTEMPTS);
 		this.attemptList.set(list);
 
@@ -154,7 +179,7 @@ export class HistoryStore {
 			return; // Waits in the outbox; sent on the next visit.
 		}
 		if (!answer || this.account !== account) return;
-		this.ratingState.set(answer.rating);
+		this.setRating(answer.rating);
 		this.attemptList.update((list) => list.map((a) => (a.clientId === clientId ? answer.attempt : a)));
 	}
 
@@ -170,6 +195,13 @@ export class HistoryStore {
 		await this.session.ready;
 		const user = this.session.user();
 		if (!user) {
+			if (this.session.isUnreachable()) {
+				// Offline: someone who was signed in here keeps Practice around their rating.
+				this.offlineRating.set(readRating(LAST_RATING_KEY)?.rating ?? null);
+			} else {
+				// Signed out: a rating kept for an account is not this visitor's.
+				saveRating(LAST_RATING_KEY, null);
+			}
 			void this.api.flushAnonymous();
 		} else {
 			await this.connectAccount(user.id);
@@ -190,9 +222,33 @@ export class HistoryStore {
 
 	private adopt(account: number, data: AccountData): void {
 		this.account = account;
-		this.ratingState.set(data.rating);
+		this.offlineRating.set(null);
+		this.setRating(data.rating);
 		this.attemptList.set(data.attempts);
 		for (const attempt of data.attempts) this.seenIds.add(attempt.id);
 		this.ladder.useAccount(account, data.ladder);
+	}
+
+	private setRating(rating: PlayerRating): void {
+		this.ratingState.set(rating);
+		saveRating(LAST_RATING_KEY, rating);
+	}
+}
+
+function readRating(key: string): PlayerRating | null {
+	try {
+		const raw = JSON.parse(localStorage.getItem(key) ?? 'null') as PlayerRating | null;
+		return raw && typeof raw.rating === 'number' && typeof raw.deviation === 'number' && typeof raw.volatility === 'number' ? raw : null;
+	} catch {
+		return null;
+	}
+}
+
+function saveRating(key: string, rating: PlayerRating | null): void {
+	try {
+		if (rating) localStorage.setItem(key, JSON.stringify(rating));
+		else localStorage.removeItem(key);
+	} catch {
+		// Kept for this visit only.
 	}
 }

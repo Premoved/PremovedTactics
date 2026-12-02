@@ -68,6 +68,11 @@ export class SessionService {
 		return fetch(`${PREMOVED_API}${path}`, { ...init, headers });
 	}
 
+	/** The API could not be reached at the last try (offline): nothing is known about the session. */
+	isUnreachable(): boolean {
+		return this.unreachable;
+	}
+
 	/** One renewal at a time, however many requests are waiting for it. */
 	private renew(): Promise<boolean> {
 		this.renewing ??= fetch(`${PREMOVED_API}/auth/refresh`, { method: 'POST', credentials: 'include' })

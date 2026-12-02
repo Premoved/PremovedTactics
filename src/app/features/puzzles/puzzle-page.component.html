@@ -105,6 +105,13 @@
 					}
 
 					<p class="filter-foot">
+						@if (trainer.practiceAround()) {
+							@if (history.practiceFollowsResults()) {
+								With the whole range, the puzzles are around your level ({{ history.practiceRating() }}), which follows your results.
+							} @else {
+								With the whole range, the puzzles are around your rating ({{ history.practiceRating() }}).
+							}
+						}
 						@if (matching() !== null) {
 							{{ matching()!.toLocaleString('en-US') }} puzzles fit the criteria above.
 						}

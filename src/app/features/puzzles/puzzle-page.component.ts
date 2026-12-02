@@ -29,7 +29,7 @@ import { Attempt, AttemptMode, HistoryStore, TrainingMode } from '../../core/puz
 import { SessionService } from '../../core/config/session.service';
 import { signInUrl } from '../../core/config/premoved';
 import { LadderService, LadderWeek } from '../../core/puzzles/ladder';
-import { DIFFICULTIES, RATED_WINDOWS, TrainerSettingsStore } from '../../core/puzzles/trainer-settings.store';
+import { DIFFICULTIES, TrainerSettingsStore } from '../../core/puzzles/trainer-settings.store';
 import { BoardImageService } from '../../core/board/board-image.service';
 import { isProvisional } from '../../core/puzzles/rating';
 import { Puzzle, parseRefKey, phaseName, shownThemes, themeName } from '../../core/puzzles/puzzle.model';
@@ -388,10 +388,11 @@ export class PuzzlePageComponent implements AfterViewInit {
 		effect(() => {
 			if (!this.filterOpen()) return;
 			const settings = this.trainer.settings();
-			const rating = this.history.rating().rating;
+			const rating = this.trainer.mode() === 'rated' ? this.history.rating().rating : this.history.practiceRating();
 			untracked(() => {
 				void settings;
-				const filter = this.trainer.filter(rating, RATED_WINDOWS[RATED_WINDOWS.length - 1]);
+				const windows = this.trainer.windows();
+				const filter = this.trainer.filter(rating, windows[windows.length - 1]);
 				void this.repository
 					.count(filter)
 					.then((count) => this.matching.set(count))
@@ -450,8 +451,8 @@ export class PuzzlePageComponent implements AfterViewInit {
 			await this.history.ready;
 			if (token !== this.loadToken) return;
 			const mode = this.trainer.mode();
-			const rating = this.history.rating().rating;
-			const windows = mode === 'rated' ? RATED_WINDOWS : [0];
+			const rating = mode === 'rated' ? this.history.rating().rating : this.history.practiceRating();
+			const windows = this.trainer.windows();
 			let puzzle: Puzzle | null = null;
 			for (const window of windows) {
 				puzzle = await this.repository.pick(this.trainer.filter(rating, window), this.history.seen());
