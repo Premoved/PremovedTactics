@@ -274,7 +274,7 @@ export class PuzzlePageComponent implements AfterViewInit {
 		return {
 			solved: false,
 			title: 'Puzzle failed',
-			detail: verdict.wrong ? `Move ${at} lets the opponent out.` : `The line stops before move ${at}.`,
+			detail: verdict.wrong ? `Move ${at} lets the opponent escape.` : `The line stops before move ${at}.`,
 		};
 	});
 

@@ -225,34 +225,247 @@ $sq: var(--square-size, 64px);
 	color: #ffffff;
 }
 
-// --- phones: the rating and the main action on one row above the board -------------------------------
+// --- phones: a status row above the board and the actions in a bar at the bottom ---------------------
 
-.quick-row {
+// The rest of the phone layout (see puzzle-page.component.scss): the board in place, the panel scrolling.
+:host-context(.shell.mobile) {
+	.board-controls,
+	.board-actions-row {
+		padding: 4px 4px 0;
+		box-sizing: border-box;
+	}
+
+	// While solving the arrows have nothing to step through; ≡ moves up into the status row.
+	.board-controls.idle,
+	.board-hint {
+		display: none;
+	}
+
+	// Height 0 and grow: the panel takes what the board leaves and scrolls, instead of sizing the page.
+	.panel {
+		flex: 1 1 auto;
+		height: 0;
+		min-height: 3.5rem;
+		width: 100%;
+		margin-top: 0.25rem;
+		border-top: 1px solid var(--bg-border);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	.tab-strip {
+		position: sticky;
+		top: 0;
+		z-index: 3;
+		padding-top: 0.25rem;
+		background: var(--bg-main);
+	}
+
+	.tab {
+		padding-top: 0.4rem;
+		padding-bottom: 0.4rem;
+
+		&.active {
+			padding-top: calc(0.4rem - 1px);
+			padding-bottom: calc(0.4rem + 1px);
+		}
+	}
+
+	.tab-content {
+		flex: 1 0 auto;
+		overflow: visible;
+	}
+
+	.sheet,
+	.info,
+	.notice {
+		padding: 0.6rem 0.75rem 0.9rem;
+	}
+}
+
+.status-row {
 	display: flex;
 	align-items: center;
-	gap: 0.75rem;
+	gap: 0.4rem;
 	width: 100%;
-	min-height: 2.5rem;
-	padding: 0 0.75rem;
+	min-height: 2.75rem;
+	padding: 0.2rem 0.75rem;
 	box-sizing: border-box;
 
-	.quick-rating {
-		display: flex;
-		align-items: baseline;
-		gap: 0.5rem;
+	.side-dot {
+		flex: 0 0 auto;
 	}
 
-	.rating-value {
-		font-size: 1.2rem;
+	.chip-static {
+		flex: 0 0 auto;
 	}
 
-	.quick-label {
-		font-size: 0.9rem;
-		font-weight: 700;
+	.action-trigger {
+		width: 2rem;
+		height: 2rem;
+		font-size: 1.1rem;
+	}
+}
+
+.status-title {
+	min-width: 0;
+	margin: 0;
+	overflow: hidden;
+	font-size: 1rem;
+	color: var(--text-strong);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.status-icon {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.6rem;
+	height: 1.6rem;
+	border-radius: 50%;
+	color: #ffffff;
+	font-size: 0.85rem;
+	font-weight: 700;
+
+	&.solved {
+		background: var(--accent-green);
+	}
+
+	&.failed {
+		background: var(--accent-red);
+	}
+}
+
+.status-text {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	line-height: 1.25;
+
+	strong {
+		font-size: 0.98rem;
 		color: var(--text-strong);
 	}
+}
 
-	.primary-btn {
+.status-detail {
+	font-size: 0.78rem;
+	color: var(--text-strong-muted);
+}
+
+.status-rating {
+	flex: 0 0 auto;
+	font-size: 0.95rem;
+	font-weight: 700;
+	color: var(--text-strong);
+	font-variant-numeric: tabular-nums;
+
+	.rating-delta {
+		margin-left: 0.25rem;
+		font-size: 0.78rem;
+	}
+}
+
+.help-round {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.6rem;
+	height: 1.6rem;
+	box-sizing: border-box;
+	border: 1.5px solid var(--accent-blue);
+	border-radius: 50%;
+	color: var(--accent-blue);
+	font-size: 0.85rem;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.action-bar {
+	position: sticky;
+	bottom: 0;
+	z-index: 5;
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.45rem 0.75rem calc(0.45rem + env(safe-area-inset-bottom));
+	box-sizing: border-box;
+	border-top: 1px solid var(--bg-border);
+	background: var(--bg-main);
+
+	.primary-btn,
+	.ghost-btn {
 		flex: 0 0 auto;
+		padding: 0.6rem 0.75rem;
+		font-size: 0.9rem;
+		white-space: nowrap;
+	}
+}
+
+// The engine's on/off switch, as in the engine bar.
+.bar-engine {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	padding: 0.4rem 0.15rem;
+	border: none;
+	background: none;
+	color: var(--text-main);
+	font-family: inherit;
+	font-size: 0.85rem;
+	font-weight: 600;
+	cursor: default;
+
+	&:disabled {
+		opacity: 0.45;
+	}
+}
+
+.bar-switch {
+	position: relative;
+	width: 34px;
+	height: 18px;
+	box-sizing: border-box;
+	border: 1px solid var(--bg-border);
+	border-radius: 999px;
+	background: var(--bg-hover);
+	transition:
+		background 0.15s ease,
+		border-color 0.15s ease;
+}
+
+.bar-knob {
+	position: absolute;
+	top: 50%;
+	left: 2px;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: var(--bg-elevated);
+	box-shadow: 0 1px 2px var(--shadow-color);
+	transform: translateY(-50%);
+	transition: transform 0.15s ease;
+}
+
+.bar-engine.on {
+	.bar-switch {
+		background: var(--accent-fill);
+		border-color: var(--accent-fill);
+	}
+
+	.bar-knob {
+		transform: translate(14px, -50%);
+	}
+}
+
+// Narrow phones: the switch alone, so Try again and Next puzzle still fit.
+@media (max-width: 374px) {
+	.bar-engine-label {
+		display: none;
 	}
 }

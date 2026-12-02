@@ -894,8 +894,11 @@
 
 // --- phone ----------------------------------------------------------------------------------------
 
+// The page fills the screen under the header: the board stays in place, the panel under it scrolls and
+// the bottom bar keeps the actions in reach. On a screen too short for that, the page grows and scrolls.
 :host-context(.shell.mobile) {
-	height: auto;
+	height: calc(100dvh - var(--mobile-header-height, 3.7rem));
+	min-height: min-content;
 	overflow: visible;
 
 	.tactics-toolbar {
@@ -919,13 +922,14 @@
 
 	.tactics-main {
 		flex-direction: column;
-		flex: 0 0 auto;
+		flex: 1 1 auto;
+		min-height: auto;
 	}
 
 	.board-pane {
 		flex: 0 0 auto;
 		overflow: visible;
-		padding: 0.5rem 0 0;
+		padding: 0;
 	}
 
 	.board-row {
@@ -936,20 +940,7 @@
 		flex: 0 0 auto;
 		width: 100%;
 		min-width: 0;
-	}
-
-	.board-hint {
-		padding: 0 0.75rem;
-	}
-
-	.panel {
-		flex: 0 0 auto;
-		width: 100%;
-		border-top: 1px solid var(--bg-border);
-	}
-
-	.tab-content {
-		flex: 0 1 auto;
+		gap: 0;
 	}
 }
 

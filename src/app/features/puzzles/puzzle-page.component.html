@@ -141,22 +141,54 @@
 		<div class="board-row" #boardRow [class.narrow]="boardNarrow()" [class.tools-open]="toolsOpen()">
 			<div class="board-column">
 				@if (viewport.isMobile() && phase() !== 'error' && phase() !== 'empty') {
-					<div class="quick-row">
-						@if (ladderStep(); as step) {
-							<span class="quick-label">Puzzle {{ step.index + 1 }} of {{ step.week.puzzles.length }}</span>
-						} @else if (session.user()) {
-							<span class="quick-rating">
-								<span class="rating-label">Rating</span>
-								<span class="rating-value">
-									{{ playerRating().rating }}{{ provisional() ? '?' : '' }}
-									@if (ratingDelta(); as delta) {
-										<span class="rating-delta" [class.up]="delta > 0" [class.down]="delta < 0">{{ delta > 0 ? '+' : '−' }}{{ delta > 0 ? delta : -delta }}</span>
-									}
-								</span>
+					<!-- Phones: the side to move, or the outcome after submitting, in one row above the board. -->
+					<div class="status-row">
+						@if (feedback(); as result) {
+							<span class="status-icon" [class.solved]="result.solved" [class.failed]="!result.solved" aria-hidden="true">{{
+								result.solved ? '✓' : '✗'
+							}}</span>
+							<span class="status-text" role="status">
+								<strong>{{ result.title }}</strong>
+								@if (result.detail) {
+									<span class="status-detail">{{ result.detail }}</span>
+								}
 							</span>
+						} @else {
+							<span class="side-dot" [class.black]="side() === 'black'" aria-hidden="true"></span>
+							<h2 class="status-title">
+								@if (phase() === 'checking') {
+									Checking your line…
+								} @else {
+									{{ side() === 'white' ? 'White' : 'Black' }} to move
+								}
+							</h2>
+							@if (prefs.showLength() && phase() !== 'checking') {
+								<span class="chip-static">{{ lengthText() }}</span>
+							}
 						}
 						<span class="spacer"></span>
-						<ng-container *ngTemplateOutlet="primaryAction"></ng-container>
+						@if (!ladderStep() && session.user()) {
+							<span class="status-rating" title="Your rating">
+								{{ playerRating().rating }}{{ provisional() ? '?' : '' }}
+								@if (ratingDelta(); as delta) {
+									<span class="rating-delta" [class.up]="delta > 0" [class.down]="delta < 0"
+										>{{ delta > 0 ? '+' : '−' }}{{ delta > 0 ? delta : -delta }}</span
+									>
+								}
+							</span>
+						}
+						<a
+							class="help-round"
+							href="/#how-to-solve"
+							target="_blank"
+							rel="noopener"
+							title="How to solve (opens in a new tab)"
+							aria-label="How to solve"
+							>?</a
+						>
+						@if (!reviewing()) {
+							<ng-container *ngTemplateOutlet="toolsTrigger"></ng-container>
+						}
 					</div>
 				}
 				<div class="board-square" #boardSquare [class.dests-dot]="prefs.moveDests() === 'dot'" [class.input]="phase() === 'input'">
@@ -185,7 +217,7 @@
 					}
 				</div>
 
-				<div class="board-controls">
+				<div class="board-controls" [class.idle]="!reviewing()">
 					<button type="button" (click)="toStart()" [disabled]="!reviewing() || atStart()" aria-label="First move">«</button>
 					<button type="button" (click)="stepBack()" [disabled]="!reviewing() || atStart()" aria-label="Previous move">‹</button>
 					<button type="button" (click)="stepForward()" [disabled]="!reviewing() || atEnd()" aria-label="Next move">›</button>
@@ -227,30 +259,37 @@
 	}
 
 	<section class="panel" [style.flex-basis.%]="viewport.isMobile() ? null : panelWidth()" aria-label="Puzzle">
-		<div class="tab-strip" role="tablist" aria-label="Puzzle panel">
-			<button
-				type="button"
-				role="tab"
-				class="tab"
-				[class.active]="tab() === 'scoresheet'"
-				[attr.aria-selected]="tab() === 'scoresheet'"
-				(click)="tab.set('scoresheet')"
-			>
-				Scoresheet
-			</button>
-			<button
-				type="button"
-				role="tab"
-				class="tab"
-				[class.active]="tab() === 'info'"
-				[attr.aria-selected]="tab() === 'info'"
-				[disabled]="phase() !== 'result'"
-				[title]="phase() === 'result' ? '' : 'Shown after you submit'"
-				(click)="tab.set('info')"
-			>
-				Puzzle info
-			</button>
-		</div>
+		@if (viewport.isMobile() && (engine.enabled() || engineSettingsOpen())) {
+			<app-engine-bar [(settingsOpen)]="engineSettingsOpen" [switchHidden]="true"></app-engine-bar>
+			<ng-container *ngTemplateOutlet="engineOutput"></ng-container>
+		}
+
+		@if (!viewport.isMobile() || phase() === 'result') {
+			<div class="tab-strip" role="tablist" aria-label="Puzzle panel">
+				<button
+					type="button"
+					role="tab"
+					class="tab"
+					[class.active]="tab() === 'scoresheet'"
+					[attr.aria-selected]="tab() === 'scoresheet'"
+					(click)="tab.set('scoresheet')"
+				>
+					Scoresheet
+				</button>
+				<button
+					type="button"
+					role="tab"
+					class="tab"
+					[class.active]="tab() === 'info'"
+					[attr.aria-selected]="tab() === 'info'"
+					[disabled]="phase() !== 'result'"
+					[title]="phase() === 'result' ? '' : 'Shown after you submit'"
+					(click)="tab.set('info')"
+				>
+					Puzzle info
+				</button>
+			</div>
+		}
 
 		<div class="tab-content">
 			@switch (phase()) {
@@ -271,40 +310,44 @@
 				@default {
 					@if (tab() === 'scoresheet') {
 						<div class="sheet">
-							<div class="to-move">
-								<span class="side-dot" [class.black]="side() === 'black'" aria-hidden="true"></span>
-								<h2>{{ side() === 'white' ? 'White' : 'Black' }} to move</h2>
-								@if (prefs.showLength() || phase() === 'result') {
-									<span class="chip-static">{{ lengthText() }}</span>
-								}
-							</div>
-							@if (feedback(); as result) {
-								<div class="feedback" [class.solved]="result.solved" [class.failed]="!result.solved" role="status">
-									<span class="feedback-icon" aria-hidden="true">{{ result.solved ? '✓' : '✗' }}</span>
-									<div class="feedback-text">
-										<strong>{{ result.title }}</strong>
-										@if (result.detail) {
-											<span class="feedback-detail">{{ result.detail }}</span>
-										}
-									</div>
-								</div>
-							} @else {
-								<p class="lead">
-									@if (phase() === 'checking') {
-										Checking your line…
-									} @else {
-										Find the forced sequence and <span class="premove-word">premove</span> the entire solution.
+							@if (!viewport.isMobile()) {
+								<div class="to-move">
+									<span class="side-dot" [class.black]="side() === 'black'" aria-hidden="true"></span>
+									<h2>{{ side() === 'white' ? 'White' : 'Black' }} to move</h2>
+									@if (prefs.showLength() || phase() === 'result') {
+										<span class="chip-static">{{ lengthText() }}</span>
 									}
-								</p>
+								</div>
+								@if (feedback(); as result) {
+									<div class="feedback" [class.solved]="result.solved" [class.failed]="!result.solved" role="status">
+										<span class="feedback-icon" aria-hidden="true">{{ result.solved ? '✓' : '✗' }}</span>
+										<div class="feedback-text">
+											<strong>{{ result.title }}</strong>
+											@if (result.detail) {
+												<span class="feedback-detail">{{ result.detail }}</span>
+											}
+										</div>
+									</div>
+								} @else {
+									<p class="lead">
+										@if (phase() === 'checking') {
+											Checking your line…
+										} @else {
+											Find the forced sequence and <span class="premove-word">premove</span> the entire solution.
+										}
+									</p>
+								}
 							}
 
 							@if (phase() === 'result') {
 								<div class="scoresheet" role="table" aria-label="Scoresheet">
-									<div class="sheet-head" role="row">
-										<span role="columnheader" class="no">No.</span>
-										<span role="columnheader">{{ side() === 'white' ? 'White' : 'Black' }} · you</span>
-										<span role="columnheader">{{ side() === 'white' ? 'Black' : 'White' }}</span>
-									</div>
+									@if (!viewport.isMobile()) {
+										<div class="sheet-head" role="row">
+											<span role="columnheader" class="no">No.</span>
+											<span role="columnheader">{{ side() === 'white' ? 'White' : 'Black' }} · you</span>
+											<span role="columnheader">{{ side() === 'white' ? 'Black' : 'White' }}</span>
+										</div>
+									}
 									@for (row of sheet(); track $index) {
 										<div class="sheet-row" role="row">
 											<span role="cell" class="no">{{ row.number }}</span>
@@ -367,11 +410,13 @@
 								</div>
 							} @else {
 								<div class="scoresheet" role="table" aria-label="Scoresheet">
-									<div class="sheet-head" role="row">
-										<span role="columnheader" class="no">No.</span>
-										<span role="columnheader">{{ side() === 'white' ? 'White' : 'Black' }} · you</span>
-										<span role="columnheader">{{ side() === 'white' ? 'Black' : 'White' }}</span>
-									</div>
+									@if (!viewport.isMobile()) {
+										<div class="sheet-head" role="row">
+											<span role="columnheader" class="no">No.</span>
+											<span role="columnheader">{{ side() === 'white' ? 'White' : 'Black' }} · you</span>
+											<span role="columnheader">{{ side() === 'white' ? 'Black' : 'White' }}</span>
+										</div>
+									}
 									@for (row of rows(); track $index) {
 										<div class="sheet-row" role="row">
 											<span role="cell" class="no">{{ row.number }}</span>
@@ -387,42 +432,20 @@
 								</div>
 							}
 
-							<div class="sheet-actions">
-								@if (phase() === 'result' && ladderStep()) {
-									<span class="spacer"></span>
-									@if (!viewport.isMobile()) {
-										<ng-container *ngTemplateOutlet="primaryAction"></ng-container>
+							@if (!viewport.isMobile()) {
+								<div class="sheet-actions">
+									@if (phase() === 'result' && ladderStep()) {
+										<span class="spacer"></span>
+									} @else if (phase() === 'result') {
+										<ng-container *ngTemplateOutlet="retryAction"></ng-container>
+										<span class="spacer"></span>
+									} @else {
+										<ng-container *ngTemplateOutlet="lineActions"></ng-container>
+										<span class="spacer"></span>
 									}
-								} @else if (phase() === 'result') {
-									<button type="button" class="ghost-btn" (click)="retry()">
-										<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-											<path d="M12 6V2L7 7l5 5V8c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8" />
-										</svg>
-										Try again
-									</button>
-									<span class="spacer"></span>
-									@if (!viewport.isMobile()) {
-										<ng-container *ngTemplateOutlet="primaryAction"></ng-container>
-									}
-								} @else {
-									<button type="button" class="ghost-btn" (click)="undo()" [disabled]="phase() !== 'input' || !entered().length" title="Undo (Backspace)">
-										<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-											<path d="M9 10h6c1.65 0 3 1.35 3 3s-1.35 3-3 3h-3v2h3c2.76 0 5-2.24 5-5s-2.24-5-5-5H9V5L4 9l5 4z" />
-										</svg>
-										Undo
-									</button>
-									<button type="button" class="ghost-btn" (click)="clear()" [disabled]="phase() !== 'input' || !entered().length">
-										<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-											<path d="M17 6V4c0-1.1-.9-2-2-2H9c-1.1 0-2 .9-2 2v2H3v2h2v12c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V8h2V6zM9 4h6v2H9zm8 16H7V8h10z" />
-										</svg>
-										Clear
-									</button>
-									<span class="spacer"></span>
-									@if (!viewport.isMobile()) {
-										<ng-container *ngTemplateOutlet="primaryAction"></ng-container>
-									}
-								}
-							</div>
+									<ng-container *ngTemplateOutlet="primaryAction"></ng-container>
+								</div>
+							}
 
 							@if (!ladderStep() && !viewport.isMobile() && session.user()) {
 								<div class="rating-card">
@@ -478,14 +501,72 @@
 			}
 		</div>
 
-		<app-engine-bar [(settingsOpen)]="engineSettingsOpen"></app-engine-bar>
-		@if (engineSettingsOpen()) {
-			<app-engine-settings></app-engine-settings>
-		} @else if (engine.enabled()) {
-			<app-engine-lines (moveRequested)="playEngineMove($event)"></app-engine-lines>
+		@if (!viewport.isMobile()) {
+			<app-engine-bar [(settingsOpen)]="engineSettingsOpen"></app-engine-bar>
+			<ng-container *ngTemplateOutlet="engineOutput"></ng-container>
 		}
 	</section>
 </div>
+
+@if (viewport.isMobile() && phase() !== 'error' && phase() !== 'empty') {
+	<!-- Phones: the actions stay at the bottom of the screen while the scoresheet scrolls. -->
+	<div class="action-bar">
+		@if (phase() === 'result') {
+			<button
+				type="button"
+				class="bar-engine"
+				role="switch"
+				aria-label="Engine"
+				[class.on]="engine.enabled()"
+				[attr.aria-checked]="engine.enabled()"
+				[disabled]="!engine.allowed()"
+				(click)="engine.toggle()"
+			>
+				<span class="bar-engine-label">Engine</span>
+				<span class="bar-switch" aria-hidden="true"><span class="bar-knob"></span></span>
+			</button>
+			@if (!ladderStep()) {
+				<ng-container *ngTemplateOutlet="retryAction"></ng-container>
+			}
+		} @else {
+			<ng-container *ngTemplateOutlet="lineActions"></ng-container>
+		}
+		<span class="spacer"></span>
+		<ng-container *ngTemplateOutlet="primaryAction"></ng-container>
+	</div>
+}
+
+<ng-template #engineOutput>
+	@if (engineSettingsOpen()) {
+		<app-engine-settings></app-engine-settings>
+	} @else if (engine.enabled()) {
+		<app-engine-lines (moveRequested)="playEngineMove($event)"></app-engine-lines>
+	}
+</ng-template>
+
+<ng-template #retryAction>
+	<button type="button" class="ghost-btn" (click)="retry()">
+		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+			<path d="M12 6V2L7 7l5 5V8c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8" />
+		</svg>
+		Try again
+	</button>
+</ng-template>
+
+<ng-template #lineActions>
+	<button type="button" class="ghost-btn" (click)="undo()" [disabled]="phase() !== 'input' || !entered().length" title="Undo (Backspace)">
+		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+			<path d="M9 10h6c1.65 0 3 1.35 3 3s-1.35 3-3 3h-3v2h3c2.76 0 5-2.24 5-5s-2.24-5-5-5H9V5L4 9l5 4z" />
+		</svg>
+		Undo
+	</button>
+	<button type="button" class="ghost-btn" (click)="clear()" [disabled]="phase() !== 'input' || !entered().length">
+		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+			<path d="M17 6V4c0-1.1-.9-2-2-2H9c-1.1 0-2 .9-2 2v2H3v2h2v12c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V8h2V6zM9 4h6v2H9zm8 16H7V8h10z" />
+		</svg>
+		Clear
+	</button>
+</ng-template>
 
 <ng-template #toolsTrigger>
 	<button
@@ -571,7 +652,7 @@
 	</button>
 </ng-template>
 
-<!-- The main action: Submit line while solving, then the next puzzle. Beside the board on phones, under the scoresheet otherwise. -->
+<!-- The main action: Submit line while solving, then the next puzzle. In the bottom bar on phones, under the scoresheet otherwise. -->
 <ng-template #primaryAction>
 	@if (phase() === 'result' && ladderStep(); as step) {
 		<button type="button" class="primary-btn" (click)="continueLadder()">

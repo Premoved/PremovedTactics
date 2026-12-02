@@ -1,18 +1,20 @@
-<span class="engine-label">Engine</span>
+@if (!switchHidden()) {
+	<span class="engine-label">Engine</span>
 
-<button
-	type="button"
-	class="engine-switch"
-	role="switch"
-	[attr.aria-label]="engine.allowed() ? 'Enable engine' : 'Engine disabled until you submit your line'"
-	[title]="engine.allowed() ? '' : 'Engine disabled until you submit your line'"
-	[class.on]="engine.enabled()"
-	[attr.aria-checked]="engine.enabled()"
-	[disabled]="!engine.allowed()"
-	(click)="engine.toggle()"
->
-	<span class="switch-knob"></span>
-</button>
+	<button
+		type="button"
+		class="engine-switch"
+		role="switch"
+		[attr.aria-label]="engine.allowed() ? 'Enable engine' : 'Engine disabled until you submit your line'"
+		[title]="engine.allowed() ? '' : 'Engine disabled until you submit your line'"
+		[class.on]="engine.enabled()"
+		[attr.aria-checked]="engine.enabled()"
+		[disabled]="!engine.allowed()"
+		(click)="engine.toggle()"
+	>
+		<span class="switch-knob"></span>
+	</button>
+}
 
 @if (engine.enabled() && score()) {
 	<span class="engine-score">{{ score() }}</span>
