@@ -13,19 +13,19 @@
 
 	<nav class="tiles" aria-label="Main sections">
 		<a class="tile" routerLink="/puzzles">
-			<app-icon class="tile-icon" [path]="icons.puzzle"></app-icon>
+			<app-tactics-puzzle-logo class="tile-icon"></app-tactics-puzzle-logo>
 			<span class="tile-title">Puzzles</span>
 			<span class="tile-desc">Train with rated puzzles around your level.</span>
 		</a>
 
 		<a class="tile" routerLink="/ladder">
-			<app-icon class="tile-icon" [path]="icons.ladder"></app-icon>
+			<app-tactics-ladder-logo class="tile-icon"></app-tactics-ladder-logo>
 			<span class="tile-title">Weekly ladder</span>
 			<span class="tile-desc">Challenge yourself with a new climb every Monday. The length and difficulty increase with every puzzle.</span>
 		</a>
 
 		<a class="tile" routerLink="/history">
-			<app-icon class="tile-icon" [path]="icons.history"></app-icon>
+			<app-tactics-history-logo class="tile-icon"></app-tactics-history-logo>
 			<span class="tile-title">History</span>
 			<span class="tile-desc">A history of your puzzle attempts and stats.</span>
 		</a>
@@ -51,7 +51,7 @@
 			<div class="guide-body" #guideBody>
 				<section class="guide-section" id="how-to-solve">
 					<h3 class="guide-heading">
-						<app-icon class="guide-mark tool-mark" [path]="icons.puzzle"></app-icon>
+						<app-tactics-puzzle-logo class="guide-mark"></app-tactics-puzzle-logo>
 						<span>How to solve</span>
 					</h3>
 					<p class="guide-intro">
@@ -110,7 +110,7 @@
 
 				<section class="guide-section" id="ladder">
 					<h3 class="guide-heading">
-						<app-icon class="guide-mark tool-mark" [path]="icons.ladder"></app-icon>
+						<app-tactics-ladder-logo class="guide-mark"></app-tactics-ladder-logo>
 						<span>Weekly ladder</span>
 					</h3>
 					<p class="guide-intro">

@@ -706,18 +706,6 @@ nav {
 	}
 }
 
-/* Tactics' menu icons are Boxicons, drawn smaller inside the same square as PremovedPrep's piece logos. */
-.nav-icon {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
-
-.nav-icon svg {
-	width: 1.6rem;
-	height: 1.6rem;
-}
-
 .nav-context-menu {
 	position: fixed;
 	z-index: 100012;

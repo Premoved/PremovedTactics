@@ -13,8 +13,9 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ViewportService } from '../../core/layout/viewport.service';
-import { IconComponent } from '../../shared/icons/icon.component';
-import { HISTORY_ICON, LADDER_ICON, PUZZLE_ICON } from '../../shared/icons/nav-icons';
+import { TacticsHistoryLogoComponent } from '../../shared/logo/tactics-history-logo.component';
+import { TacticsLadderLogoComponent } from '../../shared/logo/tactics-ladder-logo.component';
+import { TacticsPuzzleLogoComponent } from '../../shared/logo/tactics-puzzle-logo.component';
 import { PuzzleRepository } from '../../core/puzzles/puzzle-repository.service';
 
 const RELEASE_EVENTS = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
@@ -38,7 +39,7 @@ interface GuideSection {
 @Component({
 	selector: 'app-home',
 	standalone: true,
-	imports: [RouterLink, IconComponent],
+	imports: [RouterLink, TacticsPuzzleLogoComponent, TacticsLadderLogoComponent, TacticsHistoryLogoComponent],
 	templateUrl: './home.component.html',
 	styleUrl: './home.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,7 +49,6 @@ export class HomeComponent {
 	readonly viewport = inject(ViewportService);
 	private readonly route = inject(ActivatedRoute);
 
-	readonly icons = { puzzle: PUZZLE_ICON, history: HISTORY_ICON, ladder: LADDER_ICON };
 	private readonly repository = inject(PuzzleRepository);
 	readonly total = this.repository.total;
 

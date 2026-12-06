@@ -6,8 +6,9 @@ import { ViewportService } from '../../core/layout/viewport.service';
 import { TacticsLogoComponent } from '../../shared/logo/tactics-logo.component';
 import { TacticsAppLogoComponent } from '../../shared/logo/tactics-app-logo.component';
 import { environment } from '../../../environments/environment';
-import { IconComponent } from '../../shared/icons/icon.component';
-import { HISTORY_ICON, LADDER_ICON, PUZZLE_ICON } from '../../shared/icons/nav-icons';
+import { TacticsHistoryLogoComponent } from '../../shared/logo/tactics-history-logo.component';
+import { TacticsLadderLogoComponent } from '../../shared/logo/tactics-ladder-logo.component';
+import { TacticsPuzzleLogoComponent } from '../../shared/logo/tactics-puzzle-logo.component';
 import { ACCOUNT_URL, TERMS_URL, signInUrl, signOutUrl } from '../../core/config/premoved';
 import { SessionService } from '../../core/config/session.service';
 import { fitOnScreen } from '../../core/browser/menu-placement';
@@ -39,7 +40,9 @@ interface RailTooltip {
 		RouterOutlet,
 		TacticsLogoComponent,
 		TacticsAppLogoComponent,
-		IconComponent,
+		TacticsPuzzleLogoComponent,
+		TacticsLadderLogoComponent,
+		TacticsHistoryLogoComponent,
 	],
 	templateUrl: './main-layout.component.html',
 	styleUrl: './main-layout.component.css',
@@ -75,8 +78,6 @@ export class MainLayoutComponent {
 	signOutUrl(): string {
 		return signOutUrl(location.href);
 	}
-	readonly icons = { puzzle: PUZZLE_ICON, history: HISTORY_ICON, ladder: LADDER_ICON };
-
 	readonly railTooltip = signal<RailTooltip | null>(null);
 
 	showRailTooltip(event: Event): void {
