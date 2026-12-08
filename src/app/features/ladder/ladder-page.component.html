@@ -47,19 +47,21 @@
 							</span>
 							<span class="steps">
 								@for (step of rung.steps; track step.index) {
-									<span class="step" [class]="'step state-' + step.state" [title]="step.title">
-										@switch (step.state) {
-											@case ('solved') {
-												✓
-											}
-											@case ('failed') {
-												✗
-											}
-											@default {
-												{{ step.index + 1 }}
-											}
-										}
-									</span>
+									@if (step.again; as again) {
+										<a
+											[class]="'step again state-' + step.state"
+											[title]="step.title"
+											[attr.aria-label]="step.title"
+											routerLink="/puzzles"
+											[queryParams]="{ id: again.id, ref: again.ref }"
+										>
+											{{ step.state === 'solved' ? '✓' : '✗' }}
+										</a>
+									} @else {
+										<span class="step" [class]="'step state-' + step.state" [title]="step.title">
+											{{ step.index + 1 }}
+										</span>
+									}
 								}
 							</span>
 						</li>

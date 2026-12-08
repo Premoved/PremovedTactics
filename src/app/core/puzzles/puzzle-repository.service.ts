@@ -3,6 +3,7 @@ import { NetworkService } from '../offline/network.service';
 import { OfflineSetState } from '../offline/offline-set';
 import { puzzleDataUrl } from './puzzle-data';
 import { Puzzle, PuzzleRecord, PuzzleRef, puzzleFromRecord } from './puzzle.model';
+import { LadderService, isLadderRef } from './ladder';
 
 interface BucketInfo {
 	readonly count: number;
@@ -50,6 +51,7 @@ interface Source {
 export class PuzzleRepository {
 	private readonly network = inject(NetworkService);
 	private readonly offline = inject(OfflineSetState);
+	private readonly ladder = inject(LadderService);
 
 	private index: PuzzleIndex | null = null;
 	private indexLoading: Promise<PuzzleIndex> | null = null;
@@ -109,6 +111,8 @@ export class PuzzleRepository {
 	 * before the split into smaller chunks point to a chunk of 5000, which is now the next ten chunks.
 	 */
 	async byId(ref: PuzzleRef, id: string): Promise<Puzzle | null> {
+		// The weekly ladder's puzzles are not in puzzle-data: each is read from its own week.
+		if (isLadderRef(ref)) return this.ladder.puzzleById(ref, id);
 		const index = await this.load();
 		const chunks = index.buckets[String(ref.length)]?.[String(ref.band)]?.chunks ?? 0;
 		const split = Math.max(1, Math.floor(OLD_CHUNK_SIZE / index.chunkSize));

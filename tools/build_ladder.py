@@ -21,8 +21,10 @@ rules cannot fill are reported, not filled with weaker puzzles. The weeks are th
 shuffled, so difficulty does not grow week by week.
 
 Output:
-    ladders.json   {"version", "first", "lengths", "weeks": [{"week", "from", "puzzles": [record, ...]}]}
-                   with records as in build_puzzle_data.py plus the rating deviation
+    index.json     {"version", "first", "lengths", "weeks": [{"week", "from"}]}
+    weeks/N.json   {"week", "from", "puzzles": [record, ...]}, one file per week, with records as in
+                   build_puzzle_data.py plus the rating deviation. A week is read on its own: to climb it,
+                   and to try one of its puzzles again later (from History, or from the ladder page).
     ids.txt        one puzzle id per line
 """
 
@@ -174,18 +176,16 @@ def main():
 			break
 	random.Random(int(options['--seed'])).shuffle(ladders)
 
-	os.makedirs(out, exist_ok=True)
-	body = {
-		'version': 2,
-		'first': first.isoformat(),
-		'lengths': lengths,
-		'weeks': [
-			{'week': n + 1, 'from': (first + datetime.timedelta(weeks=n)).isoformat(), 'puzzles': ladder}
-			for n, ladder in enumerate(ladders)
-		],
-	}
-	with open(os.path.join(out, 'ladders.json'), 'w', encoding='utf-8') as f:
-		json.dump(body, f, separators=(',', ':'))
+	weeks_dir = os.path.join(out, 'weeks')
+	os.makedirs(weeks_dir, exist_ok=True)
+	index = {'version': 3, 'first': first.isoformat(), 'lengths': lengths, 'weeks': []}
+	for n, ladder in enumerate(ladders):
+		week = {'week': n + 1, 'from': (first + datetime.timedelta(weeks=n)).isoformat()}
+		index['weeks'].append(week)
+		with open(os.path.join(weeks_dir, f'{n + 1}.json'), 'w', encoding='utf-8') as f:
+			json.dump({**week, 'puzzles': ladder}, f, separators=(',', ':'))
+	with open(os.path.join(out, 'index.json'), 'w', encoding='utf-8') as f:
+		json.dump(index, f, separators=(',', ':'))
 	with open(os.path.join(out, 'ids.txt'), 'w', encoding='utf-8') as f:
 		for ladder in ladders:
 			for puzzle in ladder:

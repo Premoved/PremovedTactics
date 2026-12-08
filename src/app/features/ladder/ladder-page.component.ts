@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { refKey } from '../../core/puzzles/puzzle.model';
 import { NetworkService } from '../../core/offline/network.service';
 import {
 	LadderDistribution,
@@ -19,6 +20,8 @@ interface Step {
 	readonly index: number;
 	readonly state: StepState;
 	readonly title: string;
+	/** A puzzle already played opens again, as practice: its id and ref for the puzzle page. */
+	readonly again: { readonly id: string; readonly ref: string } | null;
 }
 
 /** Puzzles of the same length, shown as one rung: "3–5 · 3 moves". */
@@ -66,7 +69,7 @@ const PLOT_H = CHART.height - CHART.top - CHART.bottom;
 @Component({
 	selector: 'app-ladder-page',
 	standalone: true,
-	imports: [DatePipe, NgTemplateOutlet],
+	imports: [DatePipe, NgTemplateOutlet, RouterLink],
 	templateUrl: './ladder-page.component.html',
 	styleUrl: './ladder-page.component.scss',
 })
@@ -124,9 +127,11 @@ export class LadderPageComponent {
 					const state: StepState = result ?? (index === this.next() ? 'current' : 'locked');
 					const rating = week.puzzles[index].rating;
 					const title = result
-						? `Puzzle ${index + 1}: ${result === 'solved' ? `solved, +${level.length}` : 'missed'} · ${rating}`
+						? `Puzzle ${index + 1}: ${result === 'solved' ? `solved, +${level.length}` : 'missed'} · ${rating} · Try again`
 						: `Puzzle ${index + 1} · ${level.length} points`;
-					steps.push({ index, state, title });
+					const puzzle = week.puzzles[index];
+					const again = result ? { id: puzzle.id, ref: refKey(puzzle.ref) } : null;
+					steps.push({ index, state, title, again });
 				}
 				return {
 					range: level.first === level.last ? `${level.first + 1}` : `${level.first + 1}–${level.last + 1}`,

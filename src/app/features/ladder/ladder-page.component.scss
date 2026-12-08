@@ -139,6 +139,24 @@
 	opacity: 0.6;
 }
 
+// A puzzle already played: opens again on the puzzle page, as practice.
+a.step.again {
+	text-decoration: none;
+	transition:
+		transform 0.12s ease,
+		filter 0.12s ease;
+
+	&:hover {
+		transform: scale(1.12);
+		filter: brightness(1.08);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--accent-blue);
+		outline-offset: 2px;
+	}
+}
+
 .climb-btn {
 	margin-top: 1.1rem;
 	width: 100%;

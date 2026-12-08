@@ -1,21 +1,38 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { PREMOVED_API } from '../config/premoved';
-import { Puzzle, PuzzleRecord, puzzleFromRecord } from './puzzle.model';
+import { Puzzle, PuzzleRecord, PuzzleRef, puzzleFromRecord } from './puzzle.model';
 import { TacticsApi } from './tactics-api.service';
 
-interface LadderWeekData {
+interface LadderWeekEntry {
 	readonly week: number;
 	/** Monday the ladder opens, yyyy-mm-dd. */
 	readonly from: string;
+}
+
+/** ladder-data/weeks/N.json: one week, read on its own. */
+interface LadderWeekData extends LadderWeekEntry {
 	readonly puzzles: readonly PuzzleRecord[];
 }
 
-interface LadderFile {
+/** ladder-data/index.json: the weeks and their dates, without the puzzles. */
+interface LadderIndex {
 	readonly version: number;
 	readonly first: string;
 	/** Moves in each puzzle of a week; the last value means "at least". */
 	readonly lengths: readonly number[];
-	readonly weeks: readonly LadderWeekData[];
+	readonly weeks: readonly LadderWeekEntry[];
+}
+
+/**
+ * Where a ladder puzzle is found again: length 0 (no puzzle-data bucket has it), the band is its week
+ * and the chunk its place in the week. The first builds wrote 0-0-0 for every ladder puzzle.
+ */
+export function ladderRef(week: number, index: number): PuzzleRef {
+	return { length: 0, band: week, chunk: index };
+}
+
+export function isLadderRef(ref: PuzzleRef): boolean {
+	return ref.length === 0;
 }
 
 export interface LadderWeek {
@@ -105,7 +122,8 @@ const DAY = 24 * 60 * 60 * 1000;
 @Injectable({ providedIn: 'root' })
 export class LadderService {
 	private readonly api = inject(TacticsApi);
-	private file: Promise<LadderFile> | null = null;
+	private index: Promise<LadderIndex> | null = null;
+	private readonly weeks = new Map<number, Promise<LadderWeekData>>();
 	private readonly progressState = signal<Readonly<Record<string, WeekProgress>>>(readProgress());
 	/** The signed-in account whose climbs these are (HistoryStore sets it), or null for this browser's. */
 	private account: number | null = null;
@@ -120,26 +138,45 @@ export class LadderService {
 	readonly weeksPlayed = computed(() => Object.values(this.progressState()).filter((p) => p.results.length > 0).length);
 
 	async current(now = new Date()): Promise<LadderWeek | null> {
-		const file = await this.load();
-		const first = localDate(file.first);
-		const index = Math.floor((startOfDay(now).getTime() - first.getTime() + DAY / 2) / (7 * DAY));
-		return this.week(file, index);
+		const number = this.currentNumber(await this.loadIndex(), now);
+		return number === null ? null : this.byNumber(number);
 	}
 
 	async byNumber(week: number): Promise<LadderWeek | null> {
-		return this.week(await this.load(), week - 1);
+		const index = await this.loadIndex();
+		if (!index.weeks.some((entry) => entry.week === week)) return null;
+		return this.toWeek(index, await this.loadWeek(week));
 	}
 
 	/** Weeks that have opened already, newest first. */
 	async opened(now = new Date()): Promise<readonly LadderWeek[]> {
-		const file = await this.load();
-		const current = await this.current(now);
-		const last = current ? current.week : 0;
-		return file.weeks
-			.filter((week) => week.week <= last)
-			.map((week) => this.week(file, week.week - 1))
-			.filter((week): week is LadderWeek => week !== null)
-			.reverse();
+		const index = await this.loadIndex();
+		const last = this.currentNumber(index, now) ?? 0;
+		const numbers = index.weeks.filter((entry) => entry.week <= last).map((entry) => entry.week);
+		const weeks = await Promise.all(numbers.map((week) => this.byNumber(week)));
+		return weeks.filter((week): week is LadderWeek => week !== null).reverse();
+	}
+
+	/**
+	 * A ladder puzzle to try again: from its week (the ref's band), or, for the first builds' 0-0-0, from
+	 * the weeks opened so far. Never from a week that has not opened yet, nor this week's before it is played.
+	 */
+	async puzzleById(ref: PuzzleRef, id: string, now = new Date()): Promise<Puzzle | null> {
+		const last = this.currentNumber(await this.loadIndex(), now) ?? 0;
+		const weeks = ref.band > 0 ? (ref.band <= last ? [await this.byNumber(ref.band)] : []) : await this.opened(now);
+		for (const week of weeks) {
+			const place = week ? week.puzzles.findIndex((candidate) => candidate.id === id) : -1;
+			if (!week || place < 0) continue;
+			// This week's puzzles only once played: the climb takes them in order, one try each.
+			if (week.week === last && !this.tried(week.week, place)) return null;
+			return week.puzzles[place];
+		}
+		return null;
+	}
+
+	/** Whether this puzzle of the week has been played already, so it may be tried again. */
+	tried(week: number, index: number): boolean {
+		return index < this.progressOf(week).results.length;
 	}
 
 	progressOf(week: number): WeekProgress {
@@ -233,31 +270,49 @@ export class LadderService {
 		}
 	}
 
-	private load(): Promise<LadderFile> {
-		this.file ??= fetch(`${baseUrl()}ladder-data/ladders.json`, { cache: 'no-cache' })
-			.then(async (response) => {
-				if (!response.ok) throw new Error(`HTTP ${response.status}`);
-				return (await response.json()) as LadderFile;
-			})
-			.catch((error: unknown) => {
-				this.file = null;
-				throw error;
-			});
-		return this.file;
+	/** The week open now (from Monday 00:00 local time), or null before the first or after the last. */
+	private currentNumber(index: LadderIndex, now: Date): number | null {
+		const first = localDate(index.first);
+		const number = Math.floor((startOfDay(now).getTime() - first.getTime() + DAY / 2) / (7 * DAY)) + 1;
+		return index.weeks.some((entry) => entry.week === number) ? number : null;
 	}
 
-	private week(file: LadderFile, index: number): LadderWeek | null {
-		const data = file.weeks[index];
-		if (!data) return null;
+	private loadIndex(): Promise<LadderIndex> {
+		this.index ??= fetchJson<LadderIndex>('ladder-data/index.json').catch((error: unknown) => {
+			this.index = null;
+			throw error;
+		});
+		return this.index;
+	}
+
+	private loadWeek(week: number): Promise<LadderWeekData> {
+		let data = this.weeks.get(week);
+		if (!data) {
+			data = fetchJson<LadderWeekData>(`ladder-data/weeks/${week}.json`).catch((error: unknown) => {
+				this.weeks.delete(week);
+				throw error;
+			});
+			this.weeks.set(week, data);
+		}
+		return data;
+	}
+
+	private toWeek(index: LadderIndex, data: LadderWeekData): LadderWeek {
 		const from = localDate(data.from);
 		return {
 			week: data.week,
 			from,
 			to: new Date(from.getTime() + 6 * DAY),
-			lengths: file.lengths,
-			puzzles: data.puzzles.map((record) => puzzleFromRecord(record, { length: 0, band: 0, chunk: 0 })),
+			lengths: index.lengths,
+			puzzles: data.puzzles.map((record, place) => puzzleFromRecord(record, ladderRef(data.week, place))),
 		};
 	}
+}
+
+async function fetchJson<T>(path: string): Promise<T> {
+	const response = await fetch(`${baseUrl()}${path}`, { cache: 'no-cache' });
+	if (!response.ok) throw new Error(`HTTP ${response.status}`);
+	return (await response.json()) as T;
 }
 
 function localDate(iso: string): Date {

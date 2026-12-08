@@ -28,7 +28,7 @@ import { ALL_LENGTHS, PuzzleRepository } from '../../core/puzzles/puzzle-reposit
 import { Attempt, AttemptMode, HistoryStore, TrainingMode } from '../../core/puzzles/history.store';
 import { SessionService } from '../../core/config/session.service';
 import { signInUrl } from '../../core/config/premoved';
-import { LadderService, LadderWeek } from '../../core/puzzles/ladder';
+import { LadderService, LadderWeek, isLadderRef } from '../../core/puzzles/ladder';
 import { DIFFICULTIES, TrainerSettingsStore } from '../../core/puzzles/trainer-settings.store';
 import { BoardImageService } from '../../core/board/board-image.service';
 import { isProvisional } from '../../core/puzzles/rating';
@@ -538,10 +538,13 @@ export class PuzzlePageComponent implements AfterViewInit {
 			const puzzle = await this.repository.byId(ref, id);
 			if (token !== this.loadToken) return;
 			if (!puzzle) {
-				void this.loadNext();
+				// A ladder puzzle not played yet, or gone: back to the ladder rather than a random puzzle.
+				if (isLadderRef(ref)) void this.router.navigate(['/ladder']);
+				else void this.loadNext();
 				return;
 			}
-			this.start(puzzle, this.history.hasAttempted(puzzle.id) ? 'practice' : this.trainer.mode());
+			// A ladder puzzle tried again is always practice: the ladder leaves the rating alone.
+			this.start(puzzle, isLadderRef(ref) || this.history.hasAttempted(puzzle.id) ? 'practice' : this.trainer.mode());
 		} catch (error) {
 			if (token !== this.loadToken) return;
 			this.fail(error);
