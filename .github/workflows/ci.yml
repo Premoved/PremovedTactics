@@ -54,10 +54,16 @@ jobs:
                       files += 1
                       if not os.path.exists(path):
                           missing.append(path)
-          json.load(open('public/ladder-data/ladders.json'))
+          ladder = json.load(open('public/ladder-data/index.json'))
+          for entry in ladder['weeks']:
+              week = f"public/ladder-data/weeks/{entry['week']}.json"
+              if not os.path.exists(week):
+                  missing.append(week)
+              else:
+                  json.load(open(week))
           if missing:
-              sys.exit(f'{len(missing)} puzzle files missing, e.g. {missing[:5]}')
-          print(f'{files} puzzle files present; ladders.json parses.')
+              sys.exit(f'{len(missing)} data files missing, e.g. {missing[:5]}')
+          print(f"{files} puzzle files present; {len(ladder['weeks'])} ladder weeks parse.")
           PY
 
       # Template type-check and budgets; piece and board assets are skipped in CI.
