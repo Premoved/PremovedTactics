@@ -165,6 +165,19 @@
 					<app-tactics-history-logo class="icon logo"></app-tactics-history-logo>
 					<span class="nav-label">History</span>
 				</a>
+				<a
+					routerLink="/leaderboard"
+					(contextmenu)="onNavContextMenu($event, '/leaderboard')"
+					routerLinkActive="active"
+					class="nav-item"
+					(mouseenter)="showRailTooltip($event)"
+					(mouseleave)="hideRailTooltip()"
+					(focus)="showRailTooltip($event)"
+					(blur)="hideRailTooltip()"
+				>
+					<app-tactics-leaderboard-logo class="icon logo"></app-tactics-leaderboard-logo>
+					<span class="nav-label">Leaderboard</span>
+				</a>
 
 				<div class="app-slot">
 					<a

@@ -7,6 +7,7 @@ import { NetworkService } from '../../core/offline/network.service';
 import { signInUrl } from '../../core/config/premoved';
 import { isProvisional } from '../../core/puzzles/rating';
 import { refKey } from '../../core/puzzles/puzzle.model';
+import { formatDuration } from '../../core/puzzles/duration';
 
 interface ChartPoint {
 	readonly x: number;
@@ -91,14 +92,4 @@ export class HistoryPageComponent {
 		const change = after - before;
 		return `${change > 0 ? '+' : change < 0 ? '−' : '±'}${Math.abs(change)}`;
 	}
-}
-
-/** 0:42, 12:05, 3h 07m: the time spent on every attempt together. */
-function formatDuration(ms: number): string {
-	const seconds = Math.round(ms / 1000);
-	const hours = Math.floor(seconds / 3600);
-	const minutes = Math.floor((seconds % 3600) / 60);
-	const rest = seconds % 60;
-	if (hours > 0) return `${hours}h ${String(minutes).padStart(2, '0')}m`;
-	return `${minutes}:${String(rest).padStart(2, '0')}`;
 }

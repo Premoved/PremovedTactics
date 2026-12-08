@@ -1,0 +1,118 @@
+<div class="leaderboard-page">
+	<h1 class="title">Leaderboard</h1>
+
+	@if (viewport.isMobile()) {
+		<div class="tabs" role="tablist" aria-label="Leaderboards">
+			<button
+				type="button"
+				role="tab"
+				class="tab"
+				[class.active]="tab() === 'rated'"
+				[attr.aria-selected]="tab() === 'rated'"
+				(click)="tab.set('rated')"
+			>
+				Highest rated
+			</button>
+			<button
+				type="button"
+				role="tab"
+				class="tab"
+				[class.active]="tab() === 'active'"
+				[attr.aria-selected]="tab() === 'active'"
+				(click)="tab.set('active')"
+			>
+				Most active
+			</button>
+		</div>
+	}
+
+	<div class="boards">
+		@if (!viewport.isMobile() || tab() === 'rated') {
+			<section class="board" aria-labelledby="highest-rated">
+				<h2 class="board-title" id="highest-rated">
+					<span class="name">Highest rated players</span>
+					<span class="by">by puzzle rating</span>
+				</h2>
+				<div class="card">
+					<div class="row columns" aria-hidden="true">
+						<span class="rank">#</span>
+						<span class="player">Player</span>
+						<span class="value">Rating</span>
+					</div>
+					<div class="list" tabindex="0">
+						@if (state(); as message) {
+							<p class="empty">{{ message }}</p>
+						} @else {
+							<ol class="rows">
+								@for (entry of boards()!.highestRated; track $index) {
+									<li class="row" [class.me]="entry.username === mine()">
+										<span class="rank"
+											><span class="place" [class]="'place place-' + ($index + 1)">{{ $index + 1 }}</span></span
+										>
+										<span class="player">{{ entry.username }}</span>
+										<span class="value">{{ entry.rating }}{{ entry.provisional ? '?' : '' }}</span>
+									</li>
+								}
+							</ol>
+						}
+					</div>
+				</div>
+			</section>
+		}
+
+		@if (!viewport.isMobile() || tab() === 'active') {
+			<section class="board" aria-labelledby="most-active">
+				<h2 class="board-title" id="most-active">
+					<span class="name">Most active players</span>
+					<span class="by">by time spent solving</span>
+				</h2>
+				<div class="card">
+					<div class="row columns" aria-hidden="true">
+						<span class="rank">#</span>
+						<span class="player">Player</span>
+						<span class="value">Time</span>
+					</div>
+					<div class="list" tabindex="0">
+						@if (state(); as message) {
+							<p class="empty">{{ message }}</p>
+						} @else {
+							<ol class="rows">
+								@for (entry of boards()!.mostActive; track $index) {
+									<li class="row" [class.me]="entry.username === mine()">
+										<span class="rank"
+											><span class="place" [class]="'place place-' + ($index + 1)">{{ $index + 1 }}</span></span
+										>
+										<span class="player">{{ entry.username }}</span>
+										<span class="value">{{ duration(entry.ms) }}</span>
+									</li>
+								}
+							</ol>
+						}
+					</div>
+				</div>
+			</section>
+		}
+	</div>
+
+	@if (session.user()) {
+		<footer class="choice">
+			<label class="check">
+				<input
+					type="checkbox"
+					[checked]="joined() === true"
+					[disabled]="joined() === null || saving() || !network.online()"
+					(change)="toggle($event)"
+				/>
+				<span>Show my username and rating on the leaderboard</span>
+			</label>
+			<p class="note">
+				@if (saveFailed()) {
+					<span class="failed">Your choice could not be saved. Check your connection and try again.</span>
+				} @else {
+					By ticking this box you agree to be listed publicly with your username and rating, and not to increase your
+					rating artificially by cheating. You can remove this option any time.
+				}
+			</p>
+		</footer>
+	}
+</div>

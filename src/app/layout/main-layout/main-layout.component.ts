@@ -7,6 +7,7 @@ import { TacticsLogoComponent } from '../../shared/logo/tactics-logo.component';
 import { TacticsAppLogoComponent } from '../../shared/logo/tactics-app-logo.component';
 import { environment } from '../../../environments/environment';
 import { TacticsHistoryLogoComponent } from '../../shared/logo/tactics-history-logo.component';
+import { TacticsLeaderboardLogoComponent } from '../../shared/logo/tactics-leaderboard-logo.component';
 import { TacticsLadderLogoComponent } from '../../shared/logo/tactics-ladder-logo.component';
 import { TacticsPuzzleLogoComponent } from '../../shared/logo/tactics-puzzle-logo.component';
 import { ACCOUNT_URL, TERMS_URL, signInUrl, signOutUrl } from '../../core/config/premoved';
@@ -43,6 +44,7 @@ interface RailTooltip {
 		TacticsPuzzleLogoComponent,
 		TacticsLadderLogoComponent,
 		TacticsHistoryLogoComponent,
+		TacticsLeaderboardLogoComponent,
 	],
 	templateUrl: './main-layout.component.html',
 	styleUrl: './main-layout.component.css',

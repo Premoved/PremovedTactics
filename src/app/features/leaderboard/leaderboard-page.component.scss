@@ -1,0 +1,278 @@
+// The page fits the window; only the lists scroll.
+:host {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	box-sizing: border-box;
+	overflow: hidden;
+}
+
+.leaderboard-page {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-height: 0;
+	width: 100%;
+	max-width: 68rem;
+	margin: 0 auto;
+	padding: 1.75rem 2rem 1.5rem;
+	box-sizing: border-box;
+}
+
+.title {
+	margin: 0 0 1.25rem;
+	font-size: 1.6rem;
+	color: var(--text-strong);
+}
+
+// Side by side; one under the other on a phone.
+.boards {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1.5rem;
+	flex: 1;
+	min-height: 0;
+}
+
+.board {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	min-width: 0;
+}
+
+.board-title {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin: 0 0 0.6rem;
+	font-size: 1rem;
+	font-weight: 700;
+	color: var(--text-strong);
+
+	.by {
+		font-size: 0.8rem;
+		font-weight: 500;
+		color: var(--text-muted);
+		white-space: nowrap;
+	}
+}
+
+.card {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-height: 0;
+	border: 1px solid var(--bg-border);
+	border-radius: 10px;
+	background: var(--bg-elevated);
+	overflow: hidden;
+}
+
+.row {
+	display: grid;
+	grid-template-columns: 3rem 1fr auto;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 2.6rem;
+	padding: 0 1rem;
+	box-sizing: border-box;
+	font-variant-numeric: tabular-nums;
+}
+
+.columns {
+	flex-shrink: 0;
+	min-height: 2.2rem;
+	border-bottom: 1px solid var(--bg-border);
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--text-muted);
+}
+
+.list {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+
+	&:focus-visible {
+		outline: 2px solid var(--accent-blue);
+		outline-offset: -2px;
+	}
+}
+
+.rows {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	.row:nth-child(even) {
+		background: var(--bg-main);
+	}
+}
+
+.rank {
+	color: var(--text-muted);
+	font-weight: 600;
+}
+
+// The place: a plain number, or a medal colour for the first three.
+.place {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 1.6rem;
+	height: 1.6rem;
+	border-radius: 999px;
+	font-size: 0.85rem;
+
+	&.place-1,
+	&.place-2,
+	&.place-3 {
+		color: #2b1a12;
+		font-weight: 700;
+	}
+
+	&.place-1 {
+		background: #e2b866;
+	}
+
+	&.place-2 {
+		background: #cfcac3;
+	}
+
+	&.place-3 {
+		background: #c98f5f;
+	}
+}
+
+.player {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--text-strong);
+}
+
+.value {
+	text-align: right;
+	font-weight: 700;
+	color: var(--text-strong);
+}
+
+// Your own row stays in sight: it sticks to the top or bottom of the list when scrolled past.
+.row.me {
+	position: sticky;
+	top: 0;
+	bottom: 0;
+	z-index: 1;
+	background: color-mix(in srgb, var(--accent-blue) 14%, var(--bg-elevated)) !important;
+	box-shadow: inset 3px 0 0 var(--accent-blue);
+
+	.player {
+		font-weight: 700;
+	}
+}
+
+.empty {
+	margin: 0;
+	padding: 1.25rem 1rem;
+	color: var(--text-muted);
+	font-size: 0.9rem;
+}
+
+.choice {
+	flex-shrink: 0;
+	padding-top: 1rem;
+}
+
+.check {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	font-size: 0.92rem;
+	color: var(--text-strong);
+
+	input {
+		width: 1.05rem;
+		height: 1.05rem;
+		margin: 0;
+		accent-color: var(--accent-fill);
+	}
+}
+
+.note {
+	margin: 0.35rem 0 0 1.65rem;
+	font-size: 0.8rem;
+	line-height: 1.45;
+	color: var(--text-muted);
+}
+
+.failed {
+	color: var(--accent-red);
+}
+
+.tabs {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.25rem;
+	flex-shrink: 0;
+	margin-bottom: 0.9rem;
+	padding: 0.25rem;
+	border: 1px solid var(--bg-border);
+	border-radius: 10px;
+	background: var(--bg-elevated);
+}
+
+.tab {
+	padding: 0.5rem 0.75rem;
+	border: 0;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--text-muted);
+	font: inherit;
+	font-size: 0.9rem;
+	font-weight: 600;
+	cursor: pointer;
+
+	&.active {
+		background: var(--accent-fill);
+		color: #fff;
+	}
+}
+
+:host-context(.shell.mobile) {
+	height: calc(100dvh - var(--mobile-header-height, 3.7rem));
+
+	.leaderboard-page {
+		padding: 1.25rem 0.75rem 1rem;
+	}
+
+	.title {
+		margin-bottom: 0.9rem;
+	}
+
+	.boards {
+		grid-template-columns: 1fr;
+	}
+
+	// The tabs name the list; only the "by …" line stays.
+	.board-title .name {
+		display: none;
+	}
+
+	.board-title {
+		margin-bottom: 0.45rem;
+	}
+
+	.row {
+		padding: 0 0.85rem;
+	}
+
+	.choice {
+		padding-top: 0.75rem;
+	}
+}
