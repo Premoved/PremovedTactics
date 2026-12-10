@@ -27,6 +27,7 @@ import { OfflineStore } from '../../core/offline/offline.store';
 import { ALL_LENGTHS, PuzzleRepository } from '../../core/puzzles/puzzle-repository.service';
 import { Attempt, AttemptMode, HistoryStore, TrainingMode } from '../../core/puzzles/history.store';
 import { SessionService } from '../../core/config/session.service';
+import { clearUnfinished, readUnfinished, saveUnfinished } from '../../core/puzzles/unfinished';
 import { signInUrl } from '../../core/config/premoved';
 import { LadderService, LadderWeek, isLadderRef } from '../../core/puzzles/ladder';
 import { DIFFICULTIES, TrainerSettingsStore } from '../../core/puzzles/trainer-settings.store';
@@ -451,6 +452,9 @@ export class PuzzlePageComponent implements AfterViewInit {
 			await this.history.ready;
 			if (token !== this.loadToken) return;
 			const mode = this.trainer.mode();
+			// A rated puzzle started earlier and left unanswered comes back first, until it is submitted or skipped.
+			if (mode === 'rated' && (await this.resumeUnfinished(token))) return;
+			if (token !== this.loadToken) return;
 			const rating = mode === 'rated' ? this.history.rating().rating : this.history.practiceRating();
 			const windows = this.trainer.windows();
 			let puzzle: Puzzle | null = null;
@@ -468,6 +472,31 @@ export class PuzzlePageComponent implements AfterViewInit {
 			if (token !== this.loadToken) return;
 			this.fail(error);
 		}
+	}
+
+	/** Shows the unfinished rated puzzle again, if there is one this account has not tried; true if shown. */
+	private async resumeUnfinished(token: number): Promise<boolean> {
+		const user = this.session.user();
+		if (!user) return false;
+		const unfinished = readUnfinished(user.id);
+		if (!unfinished || this.history.hasAttempted(unfinished.id)) {
+			clearUnfinished();
+			return false;
+		}
+		const puzzle = await this.repository.byId(unfinished.ref, unfinished.id).catch(() => null);
+		if (token !== this.loadToken) return true;
+		if (!puzzle) {
+			clearUnfinished();
+			return false;
+		}
+		this.start(puzzle, 'rated');
+		return true;
+	}
+
+	/** Skip: the next puzzle, and the one left is not shown again. */
+	skip(): void {
+		clearUnfinished();
+		void this.loadNext();
 	}
 
 	/** A puzzle of the weekly ladder: only the next one, never one already tried. */
@@ -579,6 +608,8 @@ export class PuzzlePageComponent implements AfterViewInit {
 		this.prepared.set(prepared);
 		this.puzzleMode.set(mode);
 		this.orientation.set(prepared.side);
+		const user = this.session.user();
+		if (mode === 'rated' && user) saveUnfinished(user.id, puzzle);
 		this.phase.set('intro');
 
 		// The position before the opponent's last move, then that move, as in a real game.
@@ -729,6 +760,7 @@ export class PuzzlePageComponent implements AfterViewInit {
 
 		this.stoppedAt = Date.now();
 		const verdict = judge(puzzle, prepared, this.entered());
+		clearUnfinished();
 		this.verdict.set(verdict);
 		this.attempt.set(
 			this.history.record(puzzle, prepared.length, verdict.solved, verdict.failedAt, this.stoppedAt - this.startedAt, this.puzzleMode()),

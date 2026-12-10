@@ -139,7 +139,7 @@
 	<span class="toolbar-separator"></span>
 
 	@if (phase() === 'input' && !ladderStep()) {
-		<button type="button" class="tool" (click)="loadNext()" title="Skip this puzzle (it is not counted)">
+		<button type="button" class="tool" (click)="skip()" title="Skip this puzzle (it is not counted)">
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 				<path d="M5.536 21.886a1 1 0 0 0 1.033-.064l13-9a1 1 0 0 0 0-1.644l-13-9A1 1 0 0 0 5 3v18a1 1 0 0 0 .536.886M7 4.909 17.243 12 7 19.091z" />
 			</svg>
