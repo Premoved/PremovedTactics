@@ -242,6 +242,12 @@ $sq: var(--square-size, 64px);
 		box-sizing: border-box;
 	}
 
+	// The desktop width above is a height here (the board and its rows are stacked): the column keeps its content's
+	// height, so opening the tools adds only their row.
+	.board-row.narrow.tools-open .board-column {
+		flex-basis: auto;
+	}
+
 	// While solving the arrows have nothing to step through; ≡ moves up into the status row.
 	.board-controls.idle,
 	.board-hint {
