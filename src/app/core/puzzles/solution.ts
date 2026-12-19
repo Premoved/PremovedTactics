@@ -7,11 +7,9 @@ export interface EnteredMove {
 	readonly dest: Key;
 	readonly promotion?: Role;
 	readonly uci: string;
-	/** As written on the scoresheet while the line is being entered. */
 	readonly label: string;
 }
 
-/** One half-move of the solution, with the position after it. */
 export interface LinePly {
 	readonly uci: string;
 	readonly san: string;
@@ -22,15 +20,13 @@ export interface LinePly {
 }
 
 export interface PreparedPuzzle {
-	/** The position the solver sees, after the opponent's setup move. */
+	/** After the opponent's setup move. */
 	readonly startFen: string;
 	readonly initialFen: string;
 	readonly setup: LinePly;
 	readonly side: Side;
 	readonly length: number;
-	/** Full-move number of the solver's first move. */
 	readonly firstMoveNumber: number;
-	/** Every ply of the solution after the setup move. */
 	readonly line: readonly LinePly[];
 }
 
@@ -38,13 +34,11 @@ export type CellState = 'ok' | 'wrong' | 'missing' | 'solution' | 'pending' | 'e
 
 export interface Verdict {
 	readonly solved: boolean;
-	/** Index (in the solver's moves) of the first wrong or missing move; null when solved. */
+	/** In the solver's moves; null when solved. */
 	readonly failedAt: number | null;
 	/** Solved with a different move that also mates. */
 	readonly alternativeMate: boolean;
-	/** The solver's moves that were checked against the position, as SAN. */
 	readonly playedSan: readonly string[];
-	/** The move entered where the line went wrong, if one was entered there. */
 	readonly wrong: EnteredMove | null;
 }
 
@@ -75,16 +69,12 @@ export function prepare(puzzle: Puzzle): PreparedPuzzle {
 	return { startFen, initialFen: puzzle.fen, setup, side, length: solutionLength(puzzle), firstMoveNumber, line };
 }
 
-/** "24." for White, "24…" for Black, for the solver's move at this index. */
 export function moveNumberLabel(prepared: PreparedPuzzle, index: number): string {
 	const number = prepared.firstMoveNumber + index;
 	return prepared.side === 'white' ? `${number}.` : `${number}…`;
 }
 
-/**
- * Checks the entered line against the position, replying with the solution's moves. A move other than
- * the solution's is accepted only if it mates on the spot, as on Lichess.
- */
+/** A move other than the solution's is accepted only if it mates on the spot. */
 export function judge(puzzle: Puzzle, prepared: PreparedPuzzle, entered: readonly EnteredMove[]): Verdict {
 	const chess = new Chess(prepared.startFen);
 	const playedSan: string[] = [];
@@ -106,7 +96,7 @@ export function judge(puzzle: Puzzle, prepared: PreparedPuzzle, entered: readonl
 				mates = chess.isCheckmate();
 				if (mates) playedSan.push(move.san);
 			} catch {
-				// Not legal once the replies are on the board: wrong all the same.
+				// Illegal once the replies are on the board: wrong all the same.
 			}
 			return mates
 				? { solved: true, failedAt: null, alternativeMate: true, playedSan, wrong: null }
@@ -120,7 +110,7 @@ export function judge(puzzle: Puzzle, prepared: PreparedPuzzle, entered: readonl
 	return { solved: true, failedAt: null, alternativeMate: false, playedSan, wrong: null };
 }
 
-// Castling entered by dropping the king on its rook reads e1h1; the database writes e1g1.
+// Castling by dropping the king on its rook reads e1h1; the database writes e1g1.
 function normaliseUci(uci: string, expected: string): string {
 	const castles: Readonly<Record<string, string>> = { e1h1: 'e1g1', e1a1: 'e1c1', e8h8: 'e8g8', e8a8: 'e8c8' };
 	const fixed = castles[uci];

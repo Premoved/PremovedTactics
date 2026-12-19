@@ -4,12 +4,7 @@ const GAP_PX = 8;
 const EDGE_PX = 8;
 const HOLD_MS = 2500;
 
-/**
- * Every `title` on the site shown as PremovedPrep's tooltip (.app-tooltip) instead of the browser's:
- * on hover and keyboard focus, and, on touch screens, on a long press of a button with no readable text.
- * The title moves to data-tip while it is shown, so the browser's own never appears; Angular may write
- * a new title later, which is picked up on the next hover.
- */
+/** Shows every `title` as the app tooltip (.app-tooltip), as in PremovedPrep. */
 @Injectable({ providedIn: 'root' })
 export class TooltipService {
 	private node: HTMLDivElement | null = null;
@@ -36,7 +31,6 @@ export class TooltipService {
 		document.addEventListener('pointerdown', () => this.hide(), { capture: true, passive: true });
 		window.addEventListener('scroll', () => this.hide(), { capture: true, passive: true });
 
-		// Touch: a long press on an icon-only button names it for a moment, as in PremovedPrep.
 		document.addEventListener('contextmenu', (event) => {
 			if (!touch() || event.defaultPrevented) return;
 			const anchor = this.anchorOf(event.target);
@@ -68,7 +62,7 @@ export class TooltipService {
 		node.textContent = anchor.dataset['tip'] ?? '';
 		document.body.appendChild(node);
 
-		// .app-tooltip is drawn by its centre-bottom point (translate(-50%, -100%)), as in PremovedPrep.
+		// .app-tooltip is positioned by its centre-bottom point (translate(-50%, -100%)).
 		const target = anchor.getBoundingClientRect();
 		const own = node.getBoundingClientRect();
 		const centre = clamp(target.left + target.width / 2, EDGE_PX + own.width / 2, innerWidth - EDGE_PX - own.width / 2);

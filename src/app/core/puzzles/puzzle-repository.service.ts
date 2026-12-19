@@ -20,7 +20,7 @@ export interface PuzzleIndex {
 }
 
 export interface PuzzleFilter {
-	/** Solution lengths to draw from: 2, 3, 4 and 5 (five moves or more). */
+	/** 5 means five moves or more. */
 	readonly lengths: readonly number[];
 	readonly minRating: number;
 	readonly maxRating: number;
@@ -30,23 +30,17 @@ export const ALL_LENGTHS: readonly number[] = [2, 3, 4, 5];
 
 const CACHE_LIMIT = 8;
 const ATTEMPTS = 12;
-/** The chunk size before the files were split into chunks of 500; History can still point into those. */
+/** Before the split into chunks of 500; History can still point into those. */
 const OLD_CHUNK_SIZE = 5000;
 
-/** A length and rating band to draw from, and the chunk files to draw from in it. */
 interface Source {
 	readonly length: number;
 	readonly band: number;
-	/** Puzzles in the chunks below. */
 	readonly count: number;
 	readonly chunks: readonly number[];
 }
 
-/**
- * Reads the static puzzle set written by tools/build_puzzle_data.py. On the server this becomes an API
- * call; the selection rules stay the same. Without a connection, it draws from the puzzles kept for
- * offline use (OfflineStore), when there are any.
- */
+/** The static set from tools/build_puzzle_data.py; the selection rules would stay on a server. */
 @Injectable({ providedIn: 'root' })
 export class PuzzleRepository {
 	private readonly network = inject(NetworkService);
@@ -59,7 +53,6 @@ export class PuzzleRepository {
 
 	readonly total = signal<number | null>(null);
 
-	/** The lowest and highest puzzle rating in the set (from the index, or its rating bands). */
 	readonly ratingBounds = signal<{ min: number; max: number } | null>(null);
 
 	async load(): Promise<PuzzleIndex> {
@@ -86,13 +79,12 @@ export class PuzzleRepository {
 		return this.indexLoading;
 	}
 
-	/** How many puzzles the filter's lengths and rating range hold (counted by whole rating bands). */
+	/** Counted by whole rating bands. */
 	async count(filter: PuzzleFilter): Promise<number> {
 		const index = await this.load();
 		return this.sources(index, filter, this.offlineOnly()).reduce((sum, source) => sum + source.count, 0);
 	}
 
-	/** A random puzzle matching the filter that is not in `exclude`, or null if none could be found. */
 	async pick(filter: PuzzleFilter, exclude: ReadonlySet<string>): Promise<Puzzle | null> {
 		const index = await this.load();
 		const offline = this.offlineOnly();
@@ -105,13 +97,9 @@ export class PuzzleRepository {
 		}
 	}
 
-	/**
-	 * A puzzle saved in History. Rebuilding the puzzle files reshuffles the chunks, so when it is not
-	 * in its old chunk the other chunks of the same length and rating band are searched. Attempts from
-	 * before the split into smaller chunks point to a chunk of 5000, which is now the next ten chunks.
-	 */
+	/** Rebuilds reshuffle chunks: a puzzle missing from its old chunk is sought in the others. */
 	async byId(ref: PuzzleRef, id: string): Promise<Puzzle | null> {
-		// The weekly ladder's puzzles are not in puzzle-data: each is read from its own week.
+		// Ladder puzzles are not in puzzle-data: each is read from its own week.
 		if (isLadderRef(ref)) return this.ladder.puzzleById(ref, id);
 		const index = await this.load();
 		const chunks = index.buckets[String(ref.length)]?.[String(ref.band)]?.chunks ?? 0;
@@ -129,7 +117,6 @@ export class PuzzleRepository {
 		return null;
 	}
 
-	/** Without a connection and with puzzles saved, only the saved ones can be drawn. */
 	private offlineOnly(): boolean {
 		return !this.network.online() && !!this.offline.current()?.puzzles;
 	}
@@ -153,7 +140,6 @@ export class PuzzleRepository {
 		return null;
 	}
 
-	/** The lengths and rating bands in the filter: every chunk, or only the saved ones. */
 	private sources(index: PuzzleIndex, filter: PuzzleFilter, savedOnly: boolean): Source[] {
 		const saved = savedOnly ? (this.offline.current()?.chunks ?? {}) : null;
 		const out: Source[] = [];
@@ -203,7 +189,6 @@ export class PuzzleRepository {
 	}
 }
 
-/** How many puzzles a chunk file holds: chunkSize, except the last one of its band. */
 export function chunkCount(index: PuzzleIndex, info: BucketInfo, chunk: number): number {
 	if (chunk < 0 || chunk >= info.chunks) return 0;
 	return Math.min(index.chunkSize, info.count - chunk * index.chunkSize);

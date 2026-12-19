@@ -72,7 +72,6 @@ interface ResultCell {
 	readonly text: string;
 	readonly state: CellState;
 	readonly tag?: string;
-	/** The solver's own move where the line went wrong, kept in red beside the right one. */
 	readonly wrong?: string;
 }
 
@@ -96,11 +95,10 @@ const MAX_BOARD_PX = 640;
 const TOOLS_ROW_PX = 44;
 const BAR_GAP_PX = 16;
 const NARROW_HYSTERESIS_PX = 24;
-// The right move after a miss: chessground's green, apart from the user's own drawing brushes.
+// chessground's green, apart from the user's own drawing brushes.
 const OUTCOME_BRUSH: DrawBrush = { key: 'outcome', color: '#15781B', opacity: 1, lineWidth: 10 };
 const ENGINE_BRUSH = { key: 'engine', color: '#3d78ad', opacity: 1, lineWidth: 10 };
 
-/** Without the length hint, a line can still not run longer than this. */
 const OPEN_LINE_LIMIT = 8;
 const PLY_DELAY_MS = 480;
 const SETUP_DELAY_MS = 650;
@@ -133,7 +131,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 	private readonly router = inject(Router);
 	private readonly boardImage = inject(BoardImageService);
 
-	/** The board tools (flip, coordinates, copy FEN, save as JPG), shown by the ≡ button as in PremovedPrep. */
 	readonly toolsOpen = signal(false);
 	readonly fenCopied = signal(false);
 	readonly showCoordinates = signal(this.prefs.coordinates());
@@ -144,11 +141,7 @@ export class PuzzlePageComponent implements AfterViewInit {
 	private readonly boardRow = viewChild<ElementRef<HTMLElement>>('boardRow');
 	private readonly boardPane = viewChild<ElementRef<HTMLElement>>('boardPane');
 
-	/**
-	 * PremovedPrep's two layouts for the board tools: beside the board, as a column ending level with the
-	 * arrows; or, when the board's side is too narrow for that column (and always on a phone), the ≡ button
-	 * joins the arrows and the four tools open in one row under them.
-	 */
+	/** Beside the board, or below it when the side is too narrow (always on a phone). */
 	readonly boardNarrow = signal(this.viewport.isMobile());
 	private narrowAt: number | null = null;
 	private api?: Api;
@@ -158,16 +151,13 @@ export class PuzzlePageComponent implements AfterViewInit {
 	readonly puzzle = signal<Puzzle | null>(null);
 	readonly prepared = signal<PreparedPuzzle | null>(null);
 	readonly puzzleMode = signal<AttemptMode>('rated');
-	/** In the weekly ladder: the week and the puzzle being played. */
 	readonly ladderStep = signal<{ week: LadderWeek; index: number } | null>(null);
 	readonly entered = signal<readonly EnteredMove[]>([]);
 	private fenStack: string[] = [];
 	readonly verdict = signal<Verdict | null>(null);
-	/** While the line replays after submitting: how many plies are on the board so far. */
 	readonly revealed = signal(0);
 	readonly attempt = signal<Attempt | null>(null);
 	readonly orientation = signal<Color>('white');
-	/** After submitting: the solution as a move tree, and the node on the board. */
 	private tree: AnalysisTree | null = null;
 	readonly current = signal<TreeNode | null>(null);
 	/** Bumped when the tree gains a node, so the scoresheet redraws. */
@@ -180,7 +170,7 @@ export class PuzzlePageComponent implements AfterViewInit {
 
 	private startedAt = 0;
 	private stoppedAt = 0;
-	/** When the page went out of view during a ladder puzzle: that pause is not solving time. */
+	/** When a ladder puzzle went out of view: that pause is not solving time. */
 	private hiddenAt = 0;
 	readonly now = signal(Date.now());
 	private timers: ReturnType<typeof setTimeout>[] = [];
@@ -188,11 +178,7 @@ export class PuzzlePageComponent implements AfterViewInit {
 
 	readonly allLengths = ALL_LENGTHS;
 	readonly promotionRoles = PROMOTION_ROLES;
-	/** The Practice rating slider: the whole set's range, and the part chosen. */
-	/**
-	 * Where the two rating thumbs were left. Either thumb can pass the other: the range is always the lower
-	 * and the higher of the two, so the thumbs never lock against each other.
-	 */
+	/** Either thumb can pass the other: the range is always the lower and the higher. */
 	private readonly thumbs = signal<{ readonly a: number; readonly b: number } | null>(null);
 
 	readonly ratingRange = computed(() => {
@@ -205,7 +191,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 		const high = clamp(settings.maxRating ?? bounds.max);
 		const from = Math.min(low, high);
 		const to = Math.max(low, high);
-		// The thumbs as placed, while they still describe the saved range; otherwise the range's two ends.
 		const placed = this.thumbs();
 		const ends = placed && rangeEnds(placed.a, placed.b, bounds);
 		const matches = placed && ends && ends.from === (settings.minRating ?? null) && ends.to === (settings.maxRating ?? null);
@@ -225,13 +210,12 @@ export class PuzzlePageComponent implements AfterViewInit {
 	readonly resizing = signal(false);
 
 	readonly length = computed(() => this.prepared()?.length ?? 0);
-	/** "3 moves"; in the weekly ladder the top level reads "5+ moves", as on the ladder page, until the result. */
+	/** The ladder's top level reads "5+ moves", as on the ladder page, until the result. */
 	readonly lengthText = computed(() =>
 		this.ladderStep() && this.length() >= 5 && this.phase() !== 'result' ? '5+ moves' : `${this.length()} moves`,
 	);
 	readonly side = computed<Color>(() => this.prepared()?.side ?? 'white');
 	readonly lineLimit = computed(() => (this.prefs.showLength() ? this.length() : OPEN_LINE_LIMIT));
-	// Only the whole line can be submitted: as many moves as the solution has.
 	readonly canSubmit = computed(
 		() => this.phase() === 'input' && this.length() > 0 && this.entered().length >= this.length(),
 	);
@@ -284,7 +268,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 		return rows;
 	});
 
-	/** What replaces the instruction after submitting, as on Lichess: the outcome in a word or two. */
 	readonly feedback = computed(() => {
 		const verdict = this.verdict();
 		const prepared = this.prepared();
@@ -300,7 +283,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 		};
 	});
 
-	/** Rating points won or lost by the last submitted line; null when it was not rated. */
 	readonly ratingDelta = computed<number | null>(() => {
 		const attempt = this.attempt();
 		if (this.phase() !== 'result' || !attempt || attempt.before === null || attempt.after === null) return null;
@@ -317,7 +299,7 @@ export class PuzzlePageComponent implements AfterViewInit {
 			rating: puzzle.rating,
 			themes: shownThemes(puzzle).map(themeName),
 			phase: phaseName(puzzle),
-			// OpeningTags lists the family, then ever narrower variations: the last one is the most precise.
+			// OpeningTags narrows from family to variation: the last is the most precise.
 			opening: puzzle.opening ? (puzzle.opening.split(' ').pop() ?? '').replace(/_/g, ' ') : '',
 			gameUrl: `https://lichess.org/${puzzle.game}`,
 			trainingUrl: `https://lichess.org/training/${puzzle.id}`,
@@ -353,13 +335,11 @@ export class PuzzlePageComponent implements AfterViewInit {
 			this.resizeObserver?.disconnect();
 		});
 
-		// Engine arrows on top of the marks left by a wrong line.
 		effect(() => {
 			const shapes = this.engine.boardShapes();
 			untracked(() => this.api?.setAutoShapes([...this.outcomeShapes, ...shapes]));
 		});
 
-		// Board preferences change the live board without reloading the puzzle.
 		effect(() => {
 			const coordinates = this.showCoordinates();
 			this.prefs.pieceSet();
@@ -370,7 +350,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 			});
 		});
 
-		// New brush colours from Preferences apply to the arrows already drawn too.
 		effect(() => {
 			const colours = this.prefs.arrowColors();
 			untracked(() => {
@@ -380,7 +359,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 			});
 		});
 
-		// A change in Preferences resets the board tools' coordinates switch.
 		effect(() => {
 			const coordinates = this.prefs.coordinates();
 			untracked(() => this.showCoordinates.set(coordinates));
@@ -411,13 +389,11 @@ export class PuzzlePageComponent implements AfterViewInit {
 			highlight: { lastMove: true, check: true },
 			movable: { free: false, color: undefined, showDests: true },
 			premovable: { enabled: false },
-			// Drawing is always on, as in PremovedPrep: right-click arrows and circles in the four brushes of
-			// Preferences, while solving and while analysing.
+			// Drawing is always on, as in PremovedPrep, in the four Preferences brushes.
 			drawable: { enabled: true, visible: true, eraseOnMovablePieceClick: false, defaultSnapToValidMove: true },
 			autoCastle: true,
 			disableContextMenu: true,
 		});
-		// The engine's arrow brush, added to chessground's own (as PremovedPrep's board does).
 		this.api.state.drawable.brushes['engine'] = ENGINE_BRUSH;
 		this.api.state.drawable.brushes['outcome'] = OUTCOME_BRUSH;
 		Object.assign(this.api.state.drawable.brushes, arrowBrushes(this.prefs.arrowColors()));
@@ -436,8 +412,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 		}
 	}
 
-	// --- loading -------------------------------------------------------------------------------
-
 	async loadNext(): Promise<void> {
 		if (this.ladderStep()) {
 			this.continueLadder();
@@ -452,7 +426,7 @@ export class PuzzlePageComponent implements AfterViewInit {
 			await this.history.ready;
 			if (token !== this.loadToken) return;
 			const mode = this.trainer.mode();
-			// A rated puzzle started earlier and left unanswered comes back first, until it is submitted or skipped.
+			// An unanswered rated puzzle comes back first, until it is submitted or skipped.
 			if (mode === 'rated' && (await this.resumeUnfinished(token))) return;
 			if (token !== this.loadToken) return;
 			const rating = mode === 'rated' ? this.history.rating().rating : this.history.practiceRating();
@@ -474,7 +448,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 		}
 	}
 
-	/** Shows the unfinished rated puzzle again, if there is one this account has not tried; true if shown. */
 	private async resumeUnfinished(token: number): Promise<boolean> {
 		const user = this.session.user();
 		if (!user) return false;
@@ -493,13 +466,11 @@ export class PuzzlePageComponent implements AfterViewInit {
 		return true;
 	}
 
-	/** Skip: the next puzzle, and the one left is not shown again. */
 	skip(): void {
 		clearUnfinished();
 		void this.loadNext();
 	}
 
-	/** A puzzle of the weekly ladder: only the next one, never one already tried. */
 	private async loadLadder(weekNumber: number, index: number): Promise<void> {
 		const token = ++this.loadToken;
 		this.reset('loading');
@@ -523,8 +494,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 		void this.router.navigate(['/ladder']);
 	}
 
-	// --- ladder time: from the first puzzle to the last, without the time spent away ---------------
-
 	private readonly onVisibility = () => {
 		if (!this.ladderStep() || this.phase() !== 'input') return;
 		if (document.visibilityState === 'hidden') {
@@ -538,7 +507,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 
 	private readonly onPageHide = () => this.keepLadderTime();
 
-	/** Saves the time spent so far on an unsubmitted ladder puzzle, so Resume carries on from it. */
 	private keepLadderTime(): void {
 		const step = this.ladderStep();
 		if (!step || this.phase() !== 'input' || !this.startedAt) return;
@@ -546,7 +514,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 		this.ladder.savePending(step.week.week, step.index, end - this.startedAt);
 	}
 
-	/** After a ladder puzzle, solved or not: the next one, or back to the ladder after the last. */
 	continueLadder(): void {
 		const current = this.ladderStep();
 		if (!current) return;
@@ -567,12 +534,12 @@ export class PuzzlePageComponent implements AfterViewInit {
 			const puzzle = await this.repository.byId(ref, id);
 			if (token !== this.loadToken) return;
 			if (!puzzle) {
-				// A ladder puzzle not played yet, or gone: back to the ladder rather than a random puzzle.
+				// A ladder puzzle not played yet, or gone: back to the ladder, not a random puzzle.
 				if (isLadderRef(ref)) void this.router.navigate(['/ladder']);
 				else void this.loadNext();
 				return;
 			}
-			// A ladder puzzle tried again is always practice: the ladder leaves the rating alone.
+			// A ladder puzzle tried again is practice: the ladder leaves the rating alone.
 			this.start(puzzle, isLadderRef(ref) || this.history.hasAttempted(puzzle.id) ? 'practice' : this.trainer.mode());
 		} catch (error) {
 			if (token !== this.loadToken) return;
@@ -631,7 +598,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 			});
 			this.sounds.play(soundForSan(prepared.setup.san), this.prefs.sound());
 			this.fenStack = [this.boardFen()];
-			// A ladder puzzle left earlier goes on from the time already spent on it.
 			const step = this.ladderStep();
 			this.startedAt = Date.now() - (step ? this.ladder.pendingOf(step.week.week, step.index) : 0);
 			this.hiddenAt = 0;
@@ -641,13 +607,10 @@ export class PuzzlePageComponent implements AfterViewInit {
 		}, SETUP_DELAY_MS);
 	}
 
-	// --- entering the line ------------------------------------------------------------------------
-
 	private boardFen(): string {
 		return this.api?.getFen() ?? '';
 	}
 
-	/** Puts the board back in the state the entered premoves describe, ready for the next one. */
 	private syncInput(): void {
 		const api = this.api;
 		const prepared = this.prepared();
@@ -690,8 +653,7 @@ export class PuzzlePageComponent implements AfterViewInit {
 		const piece = before.get(orig);
 		if (!piece) return;
 
-		// As on chess.com, a premove may land on one of your own pieces (it may be gone by then), by drag
-		// or by click: with a piece picked up, a click on any square it can go to is its premove.
+		// As on chess.com, a premove may land on one of your own pieces: it may be gone by then.
 		if (isPromotion(piece, dest)) {
 			this.promotion.set({ orig, dest, before, file: dest.charCodeAt(0) - 97, color: piece.color });
 			this.api?.set({ movable: { color: undefined } });
@@ -751,8 +713,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 		this.syncInput();
 	}
 
-	// --- checking ---------------------------------------------------------------------------------
-
 	submit(): void {
 		const puzzle = this.puzzle();
 		const prepared = this.prepared();
@@ -771,7 +731,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 		}
 		this.phase.set('checking');
 
-		// Replay from the puzzle position: the right moves with their replies, up to the first mistake.
 		const stop = verdict.alternativeMate
 			? (verdict.playedSan.length - 1) * 2
 			: verdict.solved
@@ -818,7 +777,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 		this.sounds.play(soundForSan(verdict.playedSan[verdict.playedSan.length - 1] ?? ''), this.prefs.sound());
 	}
 
-	/** Index 0 is the puzzle position; index n is after the n-th ply of the solution. */
 	private showPly(index: number, withSound: boolean): void {
 		const prepared = this.prepared();
 		if (!prepared || !this.api) return;
@@ -839,7 +797,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 		if (withSound) this.sounds.play(soundForSan(ply.san), this.prefs.sound());
 	}
 
-	/** At the point the line went wrong: the entered move in red, the expected one as a green arrow. */
 	private markOutcome(node: TreeNode): void {
 		const verdict = this.verdict();
 		const tree = this.tree;
@@ -862,9 +819,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 		this.api?.setAutoShapes([...this.outcomeShapes, ...this.engine.boardShapes()]);
 	}
 
-	// --- after submitting: the move tree ------------------------------------------------------------
-
-	/** Puts a node of the tree on the board, playable from there by either side. */
 	showNode(node: TreeNode | null, withSound = false): void {
 		if (!node || !this.api) return;
 		this.current.set(node);
@@ -951,7 +905,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 		this.playAnalysis(move.from + move.to + (move.promotion ?? ''));
 	}
 
-	/** The scoresheet after submitting: the solution, the solver's ticks, and every variation below its row. */
 	readonly sheet = computed<readonly ResultRow[]>(() => {
 		this.treeVersion();
 		const tree = this.tree;
@@ -986,7 +939,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 		return rows;
 	});
 
-	/** The entered line while it replays: each move gets its tick once it is on the board. */
 	private replayRows(prepared: PreparedPuzzle, verdict: Verdict): Row[] {
 		const entered = this.entered();
 		const shown = this.revealed();
@@ -1019,7 +971,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 		this.showCoordinates.update((shown) => !shown);
 	}
 
-	/** The position on the board: the one to solve, or the move selected after submitting. */
 	private shownFen(): string {
 		if (this.phase() === 'result') return this.current()?.fen ?? this.prepared()?.startFen ?? '';
 		return this.prepared()?.startFen ?? '';
@@ -1047,7 +998,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 		);
 	}
 
-	/** The same puzzle again, unrated. */
 	retry(): void {
 		const puzzle = this.puzzle();
 		if (!puzzle) return;
@@ -1055,9 +1005,7 @@ export class PuzzlePageComponent implements AfterViewInit {
 		this.start(puzzle, 'practice');
 	}
 
-	// --- toolbar ----------------------------------------------------------------------------------
-
-	/** Help opens in a new tab on the site; in the installed app it stays in the app (a new tab would be the browser). */
+	/** In the installed app Help stays in the app: a new tab would open the browser. */
 	openHelp(event: MouseEvent): void {
 		if (!this.offline.installed()) return;
 		event.preventDefault();
@@ -1065,9 +1013,7 @@ export class PuzzlePageComponent implements AfterViewInit {
 	}
 
 	setMode(mode: TrainingMode): void {
-		// Rated needs a connection: offline, every puzzle is practice.
 		if (mode === 'rated' && !this.network.online()) return;
-		// Rated needs an account: without one, the button leads to Log In.
 		if (mode === 'rated' && !this.session.user()) {
 			location.assign(signInUrl(location.href));
 			return;
@@ -1081,7 +1027,7 @@ export class PuzzlePageComponent implements AfterViewInit {
 		}
 		if (this.trainer.mode() === mode) return;
 		this.trainer.set('mode', mode);
-		// Nothing entered yet: the new mode starts now. Otherwise it starts with the next puzzle.
+		// Nothing entered yet: the new mode starts now; otherwise with the next puzzle.
 		if (this.phase() === 'input' && !this.entered().length) {
 			void this.loadNext();
 		}
@@ -1123,13 +1069,11 @@ export class PuzzlePageComponent implements AfterViewInit {
 		}
 	}
 
-	// --- keyboard ---------------------------------------------------------------------------------
-
 	@HostListener('document:keydown', ['$event'])
 	onKey(event: KeyboardEvent): void {
 		const target = event.target as HTMLElement | null;
 		if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
-		// Ctrl+F (Cmd+F) flips the board, as in PremovedPrep, instead of the browser's search.
+		// Ctrl+F flips the board, as in PremovedPrep, instead of the browser's search.
 		if (event.key.toLowerCase() === 'f' && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey) {
 			event.preventDefault();
 			this.flip();
@@ -1170,15 +1114,13 @@ export class PuzzlePageComponent implements AfterViewInit {
 		event.preventDefault();
 	}
 
-	// --- layout -----------------------------------------------------------------------------------
-
 	private resizeObserver?: ResizeObserver;
 
 	private observeSize(): void {
 		const square = this.boardSquare()?.nativeElement;
 		if (!square) return;
 		this.resizeObserver = new ResizeObserver(() => {
-			// Next frame: changing the tools bar's size inside the callback would loop the observer.
+			// Next frame: resizing the tools bar inside the callback would loop the observer.
 			requestAnimationFrame(() => {
 				const size = `${square.clientWidth / 8}px`;
 				const row = this.boardRow()?.nativeElement;
@@ -1192,14 +1134,11 @@ export class PuzzlePageComponent implements AfterViewInit {
 		if (pane) this.resizeObserver.observe(pane);
 		this.resizeObserver.observe(square);
 
-		// chessground caches the board's position on the page and maps clicks with it. A layout change
-		// that moves the board without resizing it (the panel divider, the sidebar, a scroll inside the
-		// page) leaves that cache stale, so every press first drops it, as PremovedPrep's bounds guard does.
+		// chessground caches the board's page position; a move without a resize needs a redraw.
 		square.addEventListener('pointerdown', () => this.api?.state.dom.bounds.clear(), { capture: true, passive: true });
 		square.addEventListener('touchstart', () => this.api?.state.dom.bounds.clear(), { capture: true, passive: true });
 	}
 
-	/** Picks the tools layout and makes the tools column as tall as the board and its arrows. */
 	private layoutTools(): void {
 		const pane = this.boardPane()?.nativeElement;
 		const row = this.boardRow()?.nativeElement;
@@ -1216,7 +1155,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 			const width = pane.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
 			const height = pane.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
 			const gap = parseFloat(getComputedStyle(column).rowGap) || 12;
-			// The smallest board that still leaves room for a row of tools under it, as in PremovedPrep.
 			const floor = Math.max(
 				MIN_BOARD_PX,
 				Math.min(MAX_BOARD_PX, height - controls.offsetHeight - hint.offsetHeight - 2 * gap - TOOLS_ROW_PX - gap),
@@ -1231,7 +1169,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 			}
 		}
 
-		// Wide layout: the column ends level with the arrows, so ≡ sits on their row.
 		row.style.setProperty('--actions-height', `${controls.offsetTop + controls.offsetHeight - column.offsetTop}px`);
 	}
 
@@ -1260,8 +1197,6 @@ export class PuzzlePageComponent implements AfterViewInit {
 		handle.addEventListener('pointerup', up);
 		handle.addEventListener('pointercancel', up);
 	}
-
-	// --- helpers ----------------------------------------------------------------------------------
 
 	pieceImage(role: Role): string {
 		const set = this.prefs.pieceSet();
@@ -1308,13 +1243,9 @@ function readPanelWidth(): number {
 	}
 }
 
-/** The rating slider's step: a thumb within one step of an end is at that end. */
 const RATING_STEP = 10;
 
-/**
- * The saved range for two thumbs, whichever is lower. The ends of the slider mean "no limit" (null), so a
- * rebuilt set with new extremes is still covered.
- */
+/** The slider's ends mean "no limit" (null), so a rebuilt set with new extremes stays covered. */
 function rangeEnds(a: number, b: number, bounds: { min: number; max: number }): { from: number | null; to: number | null } {
 	const from = Math.min(a, b);
 	const to = Math.max(a, b);

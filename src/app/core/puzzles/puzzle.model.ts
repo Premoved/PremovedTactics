@@ -1,6 +1,6 @@
 export type Side = 'white' | 'black';
 
-/** Where a puzzle sits in public/puzzles: length bucket, rating band, chunk file. */
+/** Length bucket, rating band and chunk file in public/puzzles. */
 export interface PuzzleRef {
 	readonly length: number;
 	readonly band: number;
@@ -9,27 +9,22 @@ export interface PuzzleRef {
 
 export interface Puzzle {
 	readonly id: string;
-	/** The position before the opponent's setup move, as in the Lichess puzzle database. */
+	/** Before the opponent's setup move, as in the Lichess puzzle database. */
 	readonly fen: string;
-	/** UCI moves: the setup move, then the solver and the opponent in turn, ending on the solver. */
+	/** UCI: the setup move, then solver and opponent in turn, ending on the solver. */
 	readonly moves: readonly string[];
 	readonly rating: number;
 	readonly popular: boolean;
 	readonly themes: readonly string[];
-	/** Path on lichess.org of the game the puzzle comes from, e.g. "game/abcd1234#33". */
 	readonly game: string;
 	readonly opening: string;
-	/**
-	 * A: every opponent move is the only legal one. B: the same premoves mate against any defence.
-	 * C: the same premoves stay legal against any defence and keep the win, checked with Stockfish.
-	 */
+	/** A: forced replies. B: same premoves mate against any defence. C: they stay legal. */
 	readonly tier: 'A' | 'B' | 'C';
-	/** The puzzle's rating deviation on Lichess. */
 	readonly deviation: number;
 	readonly ref: PuzzleRef;
 }
 
-/** One line of a chunk file, as tools/build_puzzle_data.py writes it. */
+/** As tools/build_puzzle_data.py writes it. */
 export type PuzzleRecord = [string, string, string, number, number, string, string, string, string, number?];
 
 export function puzzleFromRecord(record: PuzzleRecord, ref: PuzzleRef): Puzzle {
@@ -49,7 +44,6 @@ export function puzzleFromRecord(record: PuzzleRecord, ref: PuzzleRef): Puzzle {
 	};
 }
 
-/** The number of moves the solver has to find. */
 export function solutionLength(puzzle: Puzzle): number {
 	return Math.ceil((puzzle.moves.length - 1) / 2);
 }
@@ -125,7 +119,7 @@ export function themeName(theme: string): string {
 	return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** Themes that only describe the length or the phase are left out of the list shown after solving. */
+/** Themes that only describe the length or the phase are left out of the list. */
 export function shownThemes(puzzle: Puzzle): readonly string[] {
 	const hidden = new Set(['short', 'long', 'veryLong', 'oneMove', 'opening', 'middlegame', 'endgame', 'master', 'masterVsMaster', 'superGM', 'crushing', 'advantage', 'equality', 'mate']);
 	return puzzle.themes.filter((theme) => !hidden.has(theme));

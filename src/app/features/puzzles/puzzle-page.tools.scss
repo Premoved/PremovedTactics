@@ -1,4 +1,3 @@
-// --- board tools (PremovedPrep's utility bar: four of its buttons) -----------------------------------
 
 $sq: var(--square-size, 64px);
 
@@ -35,7 +34,7 @@ $sq: var(--square-size, 64px);
 
 	@for $i from 1 through 4 {
 		.action-btn:nth-child(#{$i}) {
-			// PremovedPrep's last four slots: from the bottom up flip, coordinates, copy FEN, save as JPG.
+			// From the bottom up: flip, coordinates, copy FEN, save as JPG.
 			top: calc(#{$sq} * (#{$i + 4} - 0.5));
 			animation-delay: calc((4 - #{$i}) * 0.045s);
 		}
@@ -111,7 +110,6 @@ $sq: var(--square-size, 64px);
 	height: auto;
 }
 
-// Phone: the four tools take one row under the board.
 .board-actions-row {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -135,8 +133,6 @@ $sq: var(--square-size, 64px);
 	font-weight: bold;
 	font-size: 1.2rem;
 }
-
-// --- Practice rating range: one track, two handles -----------------------------------------------
 
 .dual-range {
 	position: relative;
@@ -214,7 +210,7 @@ $sq: var(--square-size, 64px);
 	font-size: 0.78rem;
 }
 
-// Narrow board side: the tools row under the board takes its height from the board, not the page.
+// The tools row under the board takes its height from the board, not the page.
 .board-row.narrow.tools-open .board-column {
 	flex-basis: min(640px, calc(100dvh - 12.75rem - 48px));
 }
@@ -225,12 +221,9 @@ $sq: var(--square-size, 64px);
 	color: #ffffff;
 }
 
-// --- phones: a status row above the board and the actions in a bar at the bottom ---------------------
-
-// The rest of the phone layout (see puzzle-page.component.scss): while solving the board stays in place and the panel scrolls.
+// While solving the board stays in place and the panel scrolls.
 :host-context(.shell.mobile) {
-	// On a tablet held upright the board would take the whole width and push the scoresheet off the screen:
-	// it keeps room for the bars and two rows of moves. Never below 20rem (a phone held sideways scrolls).
+	// Upright tablets: the board keeps room for the bars and two scoresheet rows.
 	.board-column {
 		align-self: center;
 		width: max(min(100%, 20rem), min(100%, calc(100dvh - var(--mobile-header-height, 3.7rem) - 17rem)));
@@ -242,19 +235,17 @@ $sq: var(--square-size, 64px);
 		box-sizing: border-box;
 	}
 
-	// The desktop width above is a height here (the board and its rows are stacked): the column keeps its content's
-	// height, so opening the tools adds only their row.
+	// The column keeps its content's height, so opening the tools adds only their row.
 	.board-row.narrow.tools-open .board-column {
 		flex-basis: auto;
 	}
 
-	// While solving the arrows have nothing to step through; ≡ moves up into the status row.
 	.board-controls.idle,
 	.board-hint {
 		display: none;
 	}
 
-	// Height 0 and grow: the panel takes what the board leaves and scrolls, instead of sizing the page.
+	// Height 0 and grow: the panel takes what the board leaves and scrolls.
 	.panel {
 		flex: 1 1 auto;
 		height: 0;
@@ -295,8 +286,7 @@ $sq: var(--square-size, 64px);
 		padding: 0.6rem 0.75rem 0.9rem;
 	}
 
-	// After submitting there is more to read than fits under the board: the whole page scrolls instead
-	// of the panel, and only the bottom bar stays in place.
+	// After submitting the whole page scrolls; only the bottom bar stays.
 	&.page-scroll {
 		height: auto;
 		min-height: calc(100dvh - var(--mobile-header-height, 3.7rem));
@@ -436,7 +426,6 @@ $sq: var(--square-size, 64px);
 	}
 }
 
-// The engine's on/off switch, as in the engine bar.
 .bar-engine {
 	flex: 0 0 auto;
 	display: inline-flex;
@@ -500,7 +489,6 @@ $sq: var(--square-size, 64px);
 	}
 }
 
-// Without a connection: Practice puzzles come from those saved on this device.
 .tactics-toolbar .offline-chip {
 	margin-right: 0.5rem;
 }

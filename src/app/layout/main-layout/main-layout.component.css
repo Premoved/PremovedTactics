@@ -560,7 +560,7 @@ nav {
 }
 
 .shell.mobile {
-	/* The header's own height: its 3rem buttons, padding and border. Pages that fill the screen subtract it. */
+	/* The header's height (3rem buttons, padding, border); full-screen pages subtract it. */
 	--mobile-header-height: calc(3.7rem + 1px + env(safe-area-inset-top));
 	display: flex;
 	flex-direction: column;

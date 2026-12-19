@@ -106,7 +106,6 @@
 	}
 }
 
-// --- filter ---------------------------------------------------------------------------------------
 
 .filter-popover {
 	position: relative;
@@ -439,7 +438,6 @@
 	line-height: 1;
 }
 
-// --- divider --------------------------------------------------------------------------------------
 
 .pane-divider {
 	position: relative;
@@ -483,7 +481,6 @@
 	}
 }
 
-// --- panel ----------------------------------------------------------------------------------------
 
 .panel {
 	flex: 0 0 36%;
@@ -658,7 +655,6 @@
 	margin-left: auto;
 }
 
-// --- scoresheet -----------------------------------------------------------------------------------
 
 .scoresheet {
 	border: 1px solid var(--bg-border);
@@ -843,7 +839,6 @@
 	}
 }
 
-// --- puzzle info ----------------------------------------------------------------------------------
 
 .info dl {
 	display: grid;
@@ -892,10 +887,8 @@
 	gap: 0.5rem;
 }
 
-// --- phone ----------------------------------------------------------------------------------------
 
-// The page fills the screen under the header: the board stays in place, the panel under it scrolls and
-// the bottom bar keeps the actions in reach. On a screen too short for that, the page grows and scrolls.
+// Phone: the board stays put, the panel under it scrolls; short screens scroll the page.
 :host-context(.shell.mobile) {
 	height: calc(100dvh - var(--mobile-header-height, 3.7rem));
 	min-height: min-content;
@@ -944,7 +937,6 @@
 	}
 }
 
-// --- scoresheet after submitting: clickable moves and variations -------------------------------------
 
 .sheet-row > button {
 	display: flex;

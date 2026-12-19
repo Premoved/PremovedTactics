@@ -25,21 +25,17 @@ export interface EngineSettings {
 
 export type EngineStatus = 'off' | 'loading' | 'ready' | 'searching' | 'failed';
 
-/** A position the engine has nothing to say about: the game is over on the board. */
+/** The game is over on the board. */
 export type TerminalState = 'checkmate' | 'stalemate' | 'draw' | null;
 
 const ARROW_WIDTHS = [13, 10, 8, 6, 5];
 const ENABLED_KEY = 'premovedtactics.engine';
 const SETTINGS_KEY = 'premovedtactics.engine-settings';
 
-/**
- * PremovedPrep's EngineStore (same catalogue, settings and search), with two differences for Tactics:
- * the page sets the position, and sets none while the puzzle is being solved, so the engine can only run
- * after the line is submitted; and a finished position (mate, stalemate) is reported instead of searched.
- */
+/** PremovedPrep's EngineStore, except the page sets the position (none while solving). */
 @Injectable()
 export class EngineStore {
-	/** The position to analyse; null while analysis is not allowed. */
+	/** Null while analysis is not allowed. */
 	readonly position = signal<string | null>(null);
 
 	readonly capabilities: DeviceCapabilities = readDeviceCapabilities();
@@ -66,7 +62,6 @@ export class EngineStore {
 	readonly depth = this._depth.asReadonly();
 	readonly arrowsVisible = this._arrowsVisible.asReadonly();
 
-	/** The position the lines belong to. */
 	readonly searchedFen = signal('');
 
 	readonly terminal = computed<TerminalState>(() => terminalState(this.position()));
@@ -216,8 +211,7 @@ export class EngineStore {
 		this._depth.set(0);
 		this.searchedFen.set(fen);
 
-		// A finished game has no move to search: the lines panel says how it ended instead.
-		// The short search only stops the previous one; its output is ignored.
+		// A finished game has nothing to search; the short search only stops the previous one.
 		if (terminalState(fen)) {
 			this.session.search(fen, 50);
 			this._status.set('ready');
@@ -350,7 +344,7 @@ function baseUrl(): string {
 	return base.endsWith('/') ? base : `${base}/`;
 }
 
-/** The engine the player chose, or the default: the one to keep for offline use. */
+/** The one kept for offline use. */
 export function storedEngine(): EngineDefinition {
 	return engineById(readStored()?.engine ?? DEFAULT_ENGINE_ID);
 }

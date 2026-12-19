@@ -119,8 +119,7 @@ export class SettingsPageComponent {
 	}
 }
 
-// Every board swatch is the same crop of a whole board: the texture itself, or the flat colours drawn as
-// an 8x8 board, so both kinds show the same number of squares.
+// Each swatch crops a whole board, so textures and flat colours show the same squares.
 function boardSwatch(board: BoardTheme): string {
 	if (board.image) {
 		return `url(${board.image})`;

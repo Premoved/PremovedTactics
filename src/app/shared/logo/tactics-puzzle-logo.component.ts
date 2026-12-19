@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 
-// The Puzzles icon: a puzzle piece in the body colour, cut by two Tactics chevrons, whose top knob is the knight's
-// head from the Tactics logo; the head and the side knob are in the pieces' colour.
+// The Puzzles icon: a puzzle piece cut by two Tactics chevrons, its top knob the knight's.
 @Component({
 	selector: 'app-tactics-puzzle-logo',
 	template: `

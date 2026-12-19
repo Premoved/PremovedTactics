@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 
-// The Leaderboard icon: a medal on two crossed straps in the pieces' colour; the disc is a ring in the body
-// colour with the knight's head from the Tactics logo in the middle, in the pieces' colour.
+// The Leaderboard icon: a medal on two crossed straps, cut by the Tactics chevrons.
 @Component({
 	selector: 'app-tactics-leaderboard-logo',
 	template: `

@@ -153,7 +153,6 @@
 		<div class="board-row" #boardRow [class.narrow]="boardNarrow()" [class.tools-open]="toolsOpen()">
 			<div class="board-column">
 				@if (viewport.isMobile() && phase() !== 'error' && phase() !== 'empty') {
-					<!-- Phones: the side to move, or the outcome after submitting, in one row above the board. -->
 					<div class="status-row">
 						@if (feedback(); as result) {
 							<span class="status-icon" [class.solved]="result.solved" [class.failed]="!result.solved" aria-hidden="true">{{
@@ -532,7 +531,6 @@
 </div>
 
 @if (viewport.isMobile() && phase() !== 'error' && phase() !== 'empty') {
-	<!-- Phones: the actions stay at the bottom of the screen while the scoresheet scrolls. -->
 	<div class="action-bar">
 		@if (phase() === 'result') {
 			<button
@@ -559,7 +557,6 @@
 	</div>
 }
 
-<!-- Without a connection: beside the clock, or in the status row on phones. -->
 <ng-template #offlineChip>
 	<span class="chip-static offline-chip" title="No connection: Practice puzzles saved on this device">Offline</span>
 </ng-template>
@@ -680,7 +677,6 @@
 	</button>
 </ng-template>
 
-<!-- The main action: Submit line while solving, then the next puzzle. In the bottom bar on phones, under the scoresheet otherwise. -->
 <ng-template #primaryAction>
 	@if (phase() === 'result' && ladderStep(); as step) {
 		<button type="button" class="primary-btn" (click)="continueLadder()">

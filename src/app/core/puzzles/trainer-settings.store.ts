@@ -6,7 +6,7 @@ import { TrainingMode } from './history.store';
 
 export type Difficulty = 'easiest' | 'easier' | 'normal' | 'harder' | 'hardest';
 
-/** Lichess's puzzle difficulties: where Rated puzzles are centred, relative to the solver's rating. */
+/** Lichess's difficulties: where Rated puzzles are centred, relative to the solver's rating. */
 export const DIFFICULTIES: readonly { readonly id: Difficulty; readonly label: string; readonly offset: number }[] = [
 	{ id: 'easiest', label: 'Easiest', offset: -600 },
 	{ id: 'easier', label: 'Easier', offset: -300 },
@@ -21,10 +21,9 @@ function offsetOf(difficulty: Difficulty): number {
 
 export interface TrainerSettings {
 	readonly mode: TrainingMode;
-	/** Rated only: how far from your rating the puzzles are centred. */
 	readonly difficulty: Difficulty;
 	readonly lengths: readonly number[];
-	/** Practice only: the rating range to draw from; null is the end of the whole set. */
+	/** null is the end of the whole set. */
 	readonly minRating: number | null;
 	readonly maxRating: number | null;
 }
@@ -41,7 +40,7 @@ const KEY = 'premovedtactics.trainer.v2';
 
 /** The Rated window widens step by step when the narrow one has nothing left. */
 export const RATED_WINDOWS: readonly number[] = [125, 250, 500, 1000];
-/** Practice without a rating range: around the solver's level, wider than Rated so the puzzles vary. */
+/** Wider than Rated, so the puzzles vary. */
 export const PRACTICE_WINDOWS: readonly number[] = [250, 500, 1000];
 
 @Injectable({ providedIn: 'root' })
@@ -51,13 +50,9 @@ export class TrainerSettingsStore {
 	private readonly state = signal<TrainerSettings>(load());
 
 	readonly settings = this.state.asReadonly();
-	/**
-	 * Rated needs an account, as on Lichess: without one, every puzzle is practice and nothing is kept.
-	 * It needs a connection too: offline, every puzzle is practice.
-	 */
+	/** Rated needs an account and a connection, as on Lichess; otherwise it is practice. */
 	readonly mode = computed<TrainingMode>(() => (this.session.user() && this.network.online() ? this.state().mode : 'practice'));
 	readonly lengths = computed(() => this.state().lengths);
-	/** Practice with no rating range chosen: the puzzles come around the solver's level, not from the whole set. */
 	readonly practiceAround = computed(() => this.mode() === 'practice' && this.state().minRating === null && this.state().maxRating === null);
 
 	set<K extends keyof TrainerSettings>(key: K, value: TrainerSettings[K]): void {
@@ -84,16 +79,12 @@ export class TrainerSettingsStore {
 		);
 	}
 
-	/** The windows tried in turn for the next puzzle, each wider than the one before. */
 	windows(): readonly number[] {
 		if (this.mode() === 'rated') return RATED_WINDOWS;
 		return this.practiceAround() ? PRACTICE_WINDOWS : [0];
 	}
 
-	/**
-	 * The filter for the next puzzle: Rated centres on the solver's rating, Practice uses the range, or the
-	 * solver's level when no range is chosen.
-	 */
+	/** Rated centres on the rating; Practice uses the range, or the level when none is chosen. */
 	filter(rating: number, window: number): PuzzleFilter {
 		const settings = this.state();
 		if (this.mode() === 'rated') {

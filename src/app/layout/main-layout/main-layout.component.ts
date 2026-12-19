@@ -29,8 +29,6 @@ interface RailTooltip {
 	readonly y: number;
 }
 
-// The shell of PremovedPrep's MainLayoutComponent: the same sidebar, rail tooltips, collapse handle and
-// mobile drawer, with Tactics' own pages. Account and sign-in come with the shared backend.
 @Component({
 	selector: 'app-main-layout',
 	standalone: true,
@@ -61,7 +59,7 @@ export class MainLayoutComponent {
 
 	private readonly url = signal(this.router.url);
 
-	/** The menu entry to highlight: a ladder puzzle is played on /puzzles but belongs to the ladder. */
+	/** A ladder puzzle is played on /puzzles but belongs to the ladder. */
 	readonly section = computed(() => {
 		const url = this.url();
 		const path = url.split(/[?#]/)[0];
@@ -72,7 +70,7 @@ export class MainLayoutComponent {
 	readonly accountUrl = ACCOUNT_URL;
 	readonly termsUrl = TERMS_URL;
 
-	/** premoved.com signs in and out for every product, then sends the user back to this page. */
+	/** premoved.com signs in and out for every product, then sends the user back here. */
 	signInUrl(): string {
 		return signInUrl(location.href);
 	}
@@ -162,11 +160,10 @@ export class MainLayoutComponent {
 		this.closeDrawer();
 	}
 
-	/** PremovedPrep's own right-click menu on the menu links: "Open in new tab". */
 	readonly navContextMenu = signal<NavContextMenu | null>(null);
 
 	onNavContextMenu(event: MouseEvent, path: string): void {
-		// In the installed app a new tab would open in the browser, outside the app: no such menu there.
+		// In the installed app a new tab would open in the browser, outside the app.
 		if (this.offline.installed()) return;
 		event.preventDefault();
 		// Stops the document:click listener below from closing this menu the instant it opens.

@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 
-// The History icon: a Greek temple in the pieces' colour (pediment, two fluted columns, steps), with an hourglass
-// between the columns in the body colour, cut by two Tactics chevrons. The same icon as in PremovedDrill.
+// The History icon: a Greek temple with an hourglass, cut by two Tactics chevrons.
 @Component({
 	selector: 'app-tactics-history-logo',
 	template: `

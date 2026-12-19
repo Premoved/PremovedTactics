@@ -1,9 +1,4 @@
-/**
- * The Rated mode's rating, as on Lichess: Glicko-2, one puzzle as one game, solved = win, anything else
- * = loss, with Lichess's constants (start 1500, deviation 500, volatility 0.09, tau 0.75, deviation
- * kept between 45 and 500, rating between 600 and 4000). The puzzle's own rating deviation comes from
- * the Lichess database.
- */
+/** Glicko-2 as on Lichess: one puzzle is one game, solved wins, with Lichess's constants. */
 
 export interface PlayerRating {
 	readonly rating: number;
@@ -14,7 +9,6 @@ export interface PlayerRating {
 
 export const INITIAL_RATING: PlayerRating = { rating: 1500, deviation: 500, volatility: 0.09, games: 0 };
 
-/** For a puzzle without a deviation in the data. */
 const PUZZLE_DEVIATION = 80;
 const TAU = 0.75;
 const SCALE = 173.7178;
@@ -87,7 +81,7 @@ export function ratePuzzle(
 	};
 }
 
-/** A rating is provisional while its deviation is 110 or more, as on Lichess. */
+/** Provisional while the deviation is 110 or more, as on Lichess. */
 export function isProvisional(player: PlayerRating): boolean {
 	return player.deviation >= 110;
 }

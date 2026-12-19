@@ -2,8 +2,6 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { OFFLINE_LIMITS_MB, OfflineStore } from '../../core/offline/offline.store';
 import { TacticsAppLogoComponent } from '../../shared/logo/tactics-app-logo.component';
 
-// PremovedPrep's App page, for the installed PremovedTactics: how to install it, and how big the puzzle
-// set kept for use without a connection is.
 @Component({
 	selector: 'app-app-page',
 	standalone: true,
@@ -15,10 +13,9 @@ export class AppPageComponent {
 	readonly offline = inject(OfflineStore);
 	readonly limits = OFFLINE_LIMITS_MB;
 
-	/** Where to install from, when the browser has no install prompt of its own to show. */
+	/** When the browser has no install prompt of its own. */
 	readonly hint = signal<InstallHint | null>(null);
 
-	/** How many puzzles are kept on this device for use without a connection, or how far the download is. */
 	readonly status = computed(() => {
 		const progress = this.offline.progress();
 		if (progress) return `Saving puzzles… ${Math.floor((progress.done / Math.max(1, progress.total)) * 100)}%`;
@@ -28,7 +25,6 @@ export class AppPageComponent {
 		return `${set.puzzles.toLocaleString('en-US')} puzzles saved.`;
 	});
 
-	/** The browser's own install prompt when it has one; otherwise where to find Install in this browser. */
 	async install(): Promise<void> {
 		if (this.offline.canPrompt()) {
 			this.hint.set(null);
@@ -38,7 +34,7 @@ export class AppPageComponent {
 		this.hint.set(installHint());
 	}
 
-	/** Edge and Chrome links can be app links (microsoft-edge:, intent:), which a bound href would not keep. */
+	/** Edge and Chrome links may be app links (microsoft-edge:, intent:) a bound href drops. */
 	open(link: HintLink, event: Event): void {
 		event.preventDefault();
 		if (link.external) window.open(link.url, '_blank', 'noopener');
@@ -49,11 +45,10 @@ export class AppPageComponent {
 interface HintLink {
 	readonly label: string;
 	readonly url: string;
-	/** A web page, opened in a new tab; otherwise a link that opens this page in another browser. */
 	readonly external: boolean;
 }
 
-/** A sentence, and the browsers it names as links: "before [Edge] or [Chrome] after". */
+/** "before [Edge] or [Chrome] after". */
 interface InstallHint {
 	readonly before: string;
 	readonly links: readonly HintLink[];
@@ -82,7 +77,7 @@ function installHint(): InstallHint {
 	if (chromium) return text('Click the install icon at the right end of the address bar, or choose Install in the browser menu.');
 	if (/Safari\//.test(agent) && /Macintosh/.test(agent) && !/Firefox\//.test(agent)) return text('In Safari, choose File, then Add to Dock.');
 
-	// Edge comes with Windows and opens straight on this page; Chrome can only be downloaded from here.
+	// Edge ships with Windows and opens on this page; Chrome can only be downloaded from here.
 	const chrome: HintLink = { label: 'Chrome', url: CHROME_DOWNLOAD, external: true };
 	if (/Windows/.test(agent)) {
 		return {

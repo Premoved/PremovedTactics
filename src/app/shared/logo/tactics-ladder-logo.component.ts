@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 
-// The Weekly ladder icon: three rising pillars in the pieces' colour, each topped by a step in the body colour cut
-// off by a Tactics chevron, and a flag on the highest.
+// The Weekly ladder icon: three rising pillars, each topped by a step.
 @Component({
 	selector: 'app-tactics-ladder-logo',
 	template: `

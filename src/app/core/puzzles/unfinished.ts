@@ -1,10 +1,6 @@
 import { Puzzle, PuzzleRef, parseRefKey, refKey } from './puzzle.model';
 
-/**
- * The rated puzzle an account started and has not submitted or skipped yet: shown again when the puzzles
- * page opens, after a closed app or another page, so leaving is not a way out of a hard puzzle. Kept in
- * this browser, for one account at a time.
- */
+/** A started, unanswered rated puzzle: shown again when the puzzles page opens. */
 const KEY = 'premovedtactics.unfinished-rated';
 
 export interface Unfinished {

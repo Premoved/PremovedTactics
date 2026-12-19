@@ -5,16 +5,15 @@ import { PuzzleIndex, PuzzleRepository, chunkCount } from '../puzzles/puzzle-rep
 import { NetworkService } from './network.service';
 import { OfflineSet, OfflineSetState, PUZZLE_CACHE } from './offline-set';
 
-/** The sizes offered for the puzzle set kept on this device, in MB; 0 keeps no puzzles. */
+/** In MB; 0 keeps no puzzles. */
 export const OFFLINE_LIMITS_MB: readonly number[] = [0, 25, 50, 100, 200];
 const DEFAULT_LIMIT_MB = 50;
 const LIMIT_KEY = 'premovedtactics.offline-limit';
 
-/** The cache the service worker keeps the engine in (public/sw.js). */
+/** The service worker's engine cache (public/sw.js). */
 const ENGINE_CACHE = 'tactics-engine';
 /** Measured on the puzzle files: the longer the solution, the longer the line. */
 const BYTES_PER_PUZZLE: Readonly<Record<number, number>> = { 2: 175, 3: 189, 4: 205, 5: 219 };
-/** The saved puzzles are swapped for new ones once a week, when there is a connection. */
 const ROTATE_MS = 7 * 24 * 60 * 60 * 1000;
 const PARALLEL = 4;
 
@@ -23,11 +22,7 @@ interface BeforeInstallPromptEvent extends Event {
 	readonly userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-/**
- * The installed app on this device: Practice puzzles kept for use without a connection, within the size
- * the player chose, and the install itself. Puzzles are only saved in the installed app, never by the
- * site in a browser tab.
- */
+/** The installed app: Practice puzzles kept offline within the chosen size, and the install. */
 @Injectable({ providedIn: 'root' })
 export class OfflineStore {
 	private readonly repository = inject(PuzzleRepository);
@@ -38,15 +33,13 @@ export class OfflineStore {
 	private again = false;
 
 	readonly limitMb = signal(readLimit());
-	/** Running as the installed app (its own window), not in a browser tab. */
 	readonly installed = signal(isStandalone());
-	/** The browser's install prompt, when it offers one (Chrome and Edge). */
+	/** Chrome and Edge only. */
 	private readonly prompt = signal<BeforeInstallPromptEvent | null>(null);
 	readonly canPrompt = computed(() => this.prompt() !== null);
 	/** Safari on iPhone and iPad installs from the Share menu only. */
 	readonly ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-	/** Chunk files saved so far out of those to save, while a download runs. */
 	readonly progress = signal<{ readonly done: number; readonly total: number } | null>(null);
 	readonly set = this.saved.current;
 	readonly engineSaved = signal(false);
@@ -86,7 +79,6 @@ export class OfflineStore {
 		void this.sync();
 	}
 
-	/** Brings the saved puzzles in line with the limit, the current puzzle files and the weekly swap. */
 	async sync(): Promise<void> {
 		if (this.running) {
 			this.again = true;
@@ -99,7 +91,7 @@ export class OfflineStore {
 				await this.syncOnce();
 			} while (this.again);
 		} catch (error) {
-			// Offline again, or the storage is full: what was saved so far stays usable.
+			// Offline again, or storage full: what was saved so far stays usable.
 			console.warn('PremovedTactics: the offline puzzles could not be updated.', error);
 		} finally {
 			this.running = false;
@@ -114,7 +106,7 @@ export class OfflineStore {
 			await this.clear();
 			return;
 		}
-		// A browser tab shares this storage with the installed app: it neither saves nor removes anything.
+		// A browser tab shares this storage with the installed app: it neither saves nor removes.
 		if (!this.installed() || !this.network.online()) return;
 
 		const index = await this.repository.load();
@@ -150,7 +142,7 @@ export class OfflineStore {
 				...sizeOf(index, chunks),
 			});
 
-		// Band by band, new chunks first and old ones after: the set stays usable, and never grows much past the limit.
+		// New chunks first, old ones after: the set stays usable and near the limit.
 		for (const key of keys) {
 			const want = target[key] ?? [];
 			const have = chunks[key] ?? [];
@@ -178,7 +170,6 @@ export class OfflineStore {
 		await this.saveEngine();
 	}
 
-	/** The engine the player uses, so the board can be analysed offline after a puzzle. */
 	private async saveEngine(): Promise<void> {
 		const worker = storedEngine().worker;
 		if (!worker) return;
@@ -208,12 +199,7 @@ export class OfflineStore {
 	}
 }
 
-/**
- * The chunk files to keep for a budget, per "<length>/<band>". Every length and rating band gets one chunk,
- * so any filter still finds puzzles offline; the rest is shared out like the whole set (a band with ten
- * times the puzzles gets about ten times the chunks). Each week the window moves on to the next chunks of
- * every band, round and round.
- */
+/** One chunk per length and band at least, so any filter still finds puzzles offline. */
 export function allocate(index: PuzzleIndex, budget: number, rotation: number): Record<string, number[]> {
 	const bands = Object.entries(index.buckets).flatMap(([length, byBand]) =>
 		Object.entries(byBand)
@@ -232,7 +218,7 @@ export function allocate(index: PuzzleIndex, budget: number, rotation: number): 
 		band.take += extra;
 		used += extra * chunkBytes(band);
 	}
-	// What rounding left over goes to the bands furthest below their share.
+	// Rounding's leftover goes to the bands furthest below their share.
 	for (;;) {
 		const next = bands
 			.filter((band) => band.take < band.info.chunks && used + chunkBytes(band) <= budget)
@@ -265,7 +251,6 @@ function sizeOf(index: PuzzleIndex, chunks: Readonly<Record<string, readonly num
 	return { puzzles, bytes };
 }
 
-/** Changes whenever the puzzle files are rebuilt. */
 function dataIdOf(index: PuzzleIndex): string {
 	const text = JSON.stringify([index.total, index.chunkSize, index.buckets]);
 	let hash = 2166136261;

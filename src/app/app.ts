@@ -10,7 +10,7 @@ import { HistoryStore } from './core/puzzles/history.store';
 })
 export class App {
 	constructor() {
-		// Created on every page, so a signed-in account's rating, history and ladder load wherever the visit starts.
+		// Created on every page, so the account's data loads wherever the visit starts.
 		inject(HistoryStore);
 	}
 }

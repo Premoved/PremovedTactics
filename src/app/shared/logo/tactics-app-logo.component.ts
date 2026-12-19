@@ -1,8 +1,6 @@
 import { Component } from '@angular/core';
 
-// The PremovedTactics App logo: PremovedPrep's app logo (king, knight and queen) with the Tactics chevrons
-// between levels instead of the database cylinders, in the Tactics colours. Generated from
-// Claude outputs/logo-uri-referinta/desktop-app-logo.svg and final/tactics-light.svg.
+// PremovedPrep's app logo (king, knight and queen) with the Tactics chevrons.
 @Component({
 	selector: 'app-tactics-app-logo',
 	template: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="53.2863 191.186 148.0488 174.3392" aria-hidden="true">

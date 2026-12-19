@@ -1,8 +1,4 @@
-/**
- * The Premoved umbrella: one account and one set of terms on premoved.com for every product, and the
- * shared API behind them. Signed in, the rating, history and weekly ladder are kept with the account;
- * signed out, in this browser.
- */
+/** One account and set of terms on premoved.com for every product, and the shared API. */
 export const PREMOVED_SITE = 'https://premoved.com';
 export const PREMOVED_API: string | null = 'https://api.premoved.com/api';
 
@@ -14,7 +10,6 @@ export const CONTACT_EMAIL = 'contact@premoved.com';
 export const SOURCE_CODE_URL = 'https://github.com/Premoved/PremovedTactics';
 export const LICENSE_URL = 'https://github.com/Premoved/PremovedTactics/blob/main/LICENSE.md';
 
-/** Sign-in and sign-out on premoved.com, coming back to the page the user was on. */
 export function signInUrl(returnTo: string): string {
 	return `${PREMOVED_SITE}/login?return=${encodeURIComponent(returnTo)}`;
 }

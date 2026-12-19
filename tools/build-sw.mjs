@@ -4,13 +4,11 @@ import { access, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Writes the build's version and file list into the service worker (public/sw.js), so the installed app
-// keeps exactly this build and an update to the site reaches it. Runs after the build (postbuild).
+// Writes the build's version and files into public/sw.js: the installed app keeps this build.
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 
-// Not kept with the app: the puzzles (saved by the app within its limit), the engine (saved by the app),
-// the weekly ladder (needs a connection), and files only the server or crawlers read.
+// Not kept with the app: puzzles and the engine (saved by the app), the ladder, server-only files.
 const SKIP = [
 	/^puzzle-data\//,
 	/^ladder-data\//,

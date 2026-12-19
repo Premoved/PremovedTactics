@@ -87,7 +87,7 @@ export class PreferencesStore {
 		try {
 			localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
 		} catch {
-			// Private mode, or the quota is full: preferences stay in memory for this session.
+			// Private mode or full quota: kept in memory for this session.
 		}
 	}
 }

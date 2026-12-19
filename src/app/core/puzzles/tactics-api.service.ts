@@ -6,7 +6,7 @@ import type { WeekProgress } from './ladder';
 import type { PlayerRating } from './rating';
 import type { PuzzleRef } from './puzzle.model';
 
-/** What the account holds: the shapes this app already keeps in the browser. */
+/** The same shapes this app already keeps in the browser. */
 export interface AccountData {
 	readonly rating: PlayerRating;
 	readonly attempts: readonly Attempt[];
@@ -35,7 +35,7 @@ type Pending =
 	| { readonly user: number; readonly kind: 'attempt'; readonly body: AttemptRequest }
 	| { readonly user: number; readonly kind: 'ladder'; readonly week: number; readonly body: WeekProgress };
 
-/** A climb played without an account: sent under this browser's random id, to be counted and nothing else. */
+/** Sent under this browser's random id, to be counted and nothing else. */
 interface PendingAnonymous {
 	readonly week: number;
 	readonly body: { readonly clientId: string; readonly progress: WeekProgress };
@@ -43,14 +43,10 @@ interface PendingAnonymous {
 
 const OUTBOX_KEY = 'premovedtactics.outbox';
 const ANONYMOUS_OUTBOX_KEY = 'premovedtactics.outbox.anonymous';
-/** A random id, made up here and kept here: it names no one, and only keeps one climb a week as one. */
+/** Made up and kept here: it names no one, and only keeps one climb a week as one. */
 const LADDER_ID_KEY = 'premovedtactics.ladder.id';
 
-/**
- * PremovedTactics on the shared API, for the signed-in account. What could not be sent (offline, the server
- * away) waits in this browser and goes out with the next request or the next visit, for the same account
- * only.
- */
+/** What could not be sent waits in this browser and goes once the server is back. */
 @Injectable({ providedIn: 'root' })
 export class TacticsApi {
 	private readonly session = inject(SessionService);
@@ -61,7 +57,6 @@ export class TacticsApi {
 		return response?.ok ? normalise((await response.json()) as AccountData) : null;
 	}
 
-	/** Sends a puzzle just played; the answer carries the rating the server worked out. */
 	async attempt(user: number, body: AttemptRequest): Promise<AttemptResponse | null> {
 		this.enqueue({ user, kind: 'attempt', body });
 		await this.flush(user);
@@ -72,33 +67,29 @@ export class TacticsApi {
 		return this.lastAnswer.get(body.clientId) ?? null;
 	}
 
-	/** Saves a week's climb. keepalive: the page may be closing (the time spent on an unsent puzzle). */
+	/** keepalive: the page may be closing (the time spent on an unsent puzzle). */
 	ladder(user: number, week: number, body: WeekProgress, keepalive = false): void {
 		this.enqueue({ user, kind: 'ladder', week, body });
 		if (keepalive) {
-			// The page may not be around for the answer: sent as it is, and kept until a later visit confirms it.
+			// The page may not wait for the answer: kept until a later visit confirms it.
 			void this.session
 				.request(`/tactics/ladder/${week}`, { method: 'PUT', body: JSON.stringify(body), keepalive: true })
 				.catch(() => undefined);
 			return;
 		}
-		// Once more after a drain that was ending as this one was added.
 		void this.flush(user).then(() => (readOutbox().some((e) => e.user === user) ? this.flush(user) : undefined));
 	}
 
 	private readonly lastAnswer = new Map<string, AttemptResponse>();
 
-	/** A week's climb played without an account, for the week's distribution. */
 	anonymousLadder(week: number, progress: WeekProgress): void {
 		const entry: PendingAnonymous = { week, body: { clientId: ladderId(), progress: { results: progress.results, ms: progress.ms } } };
 		writeAnonymous([...readAnonymous().filter((other) => other.week !== week), entry]);
-		// Once more after a drain that was ending as this one was added.
 		void this.flushAnonymous().then(() => (readAnonymous().length ? this.flushAnonymous() : undefined));
 	}
 
 	private flushingAnonymous: Promise<void> | null = null;
 
-	/** Sends the climbs without an account that are waiting, one at a time. */
 	flushAnonymous(): Promise<void> {
 		this.flushingAnonymous ??= this.drainAnonymous().finally(() => (this.flushingAnonymous = null));
 		return this.flushingAnonymous;
@@ -115,12 +106,12 @@ export class TacticsApi {
 				return; // Unreachable: kept for later.
 			}
 			if (!response || response.status >= 500 || response.status === 408 || response.status === 429) return;
-			// Sent, or refused for good. A newer copy of the same week, added meanwhile, stays to be sent next.
+			// Sent, or refused for good; a newer copy of the same week, added meanwhile, goes next.
 			writeAnonymous(readAnonymous().filter((other) => JSON.stringify(other) !== JSON.stringify(entry)));
 		}
 	}
 
-	/** Sends what is waiting, in order. Stops at the first failure to reach the server, to retry later. */
+	/** Stops at the first failure to reach the server, to retry later. */
 	flush(user: number): Promise<void> {
 		this.flushing ??= this.drain(user).finally(() => (this.flushing = null));
 		return this.flushing;
@@ -145,7 +136,7 @@ export class TacticsApi {
 				const answer = (await response.json()) as AttemptResponse;
 				this.lastAnswer.set(next.body.clientId, { attempt: { ...answer.attempt, clientId: next.body.clientId }, rating: answer.rating });
 			}
-			// Done, or refused for good (a 4xx): either way it leaves the outbox.
+			// Done, or refused for good (4xx): either way it leaves the outbox.
 			removeFromOutbox(next);
 		}
 	}
@@ -164,7 +155,7 @@ function normalise(data: AccountData): AccountData {
 	return { rating: data.rating, attempts: data.attempts ?? [], ladder: data.ladder ?? {} };
 }
 
-/** The outbox, for when this browser keeps nothing (private mode, storage full): this visit only. */
+/** For when this browser keeps nothing (private mode, storage full): this visit only. */
 let memoryOutbox: Pending[] = [];
 
 function readOutbox(): Pending[] {

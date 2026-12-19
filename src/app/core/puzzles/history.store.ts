@@ -6,7 +6,7 @@ import { Puzzle, PuzzleRef } from './puzzle.model';
 import { AccountData, TacticsApi, randomId } from './tactics-api.service';
 
 export type TrainingMode = 'rated' | 'practice';
-/** How an attempt was played: the two training modes, or a rung of the weekly ladder (never rated). */
+/** The two training modes, or a rung of the weekly ladder (never rated). */
 export type AttemptMode = TrainingMode | 'ladder';
 
 export interface Attempt {
@@ -15,16 +15,14 @@ export interface Attempt {
 	readonly puzzleRating: number;
 	readonly length: number;
 	readonly solved: boolean;
-	/** Index of the first wrong move, when not solved. */
 	readonly failedAt: number | null;
-	/** Thinking time, from the moment the position could be played to the submit. */
+	/** From the moment the position could be played to the submit. */
 	readonly ms: number;
 	readonly at: number;
 	readonly mode: AttemptMode;
-	/** Rating before and after, for rated attempts only. */
 	readonly before: number | null;
 	readonly after: number | null;
-	/** Set on attempts sent to the account: matches the server's answer to the attempt. */
+	/** Matches the server's answer to the attempt. */
 	readonly clientId?: string;
 }
 
@@ -35,20 +33,16 @@ export interface LengthStats {
 	readonly averageMs: number;
 }
 
-/** Signed out: Practice's level on this device, which follows the results (not a rating, nothing is sent). */
+/** Signed out: Practice's level on this device; not a rating, nothing is sent. */
 const PRACTICE_LEVEL_KEY = 'premovedtactics.practice-level';
-/** The account's last rating seen on this device, for Practice when the app opens offline. */
+/** For Practice when the app opens offline. */
 const LAST_RATING_KEY = 'premovedtactics.last-rating';
 
 /** Kept in the browser before accounts existed; removed on the next visit. */
 const OLD_KEYS = ['premovedtactics.rating', 'premovedtactics.attempts', 'premovedtactics.seen'];
 const MAX_ATTEMPTS = 5000;
 
-/**
- * The solver's rating and attempts: the account's, kept on the server. Without an account nothing is kept,
- * as on Lichess: puzzles are practice, and the attempts of this visit are only held in memory (to show the
- * result, and not to offer the same puzzle twice).
- */
+/** Rating and attempts live on the server; without an account nothing is kept, as on Lichess. */
 @Injectable({ providedIn: 'root' })
 export class HistoryStore {
 	private readonly session = inject(SessionService);
@@ -58,26 +52,20 @@ export class HistoryStore {
 	private readonly ratingState = signal<PlayerRating>(INITIAL_RATING);
 	private readonly attemptList = signal<readonly Attempt[]>([]);
 	private readonly seenIds = new Set<string>();
-	/** The signed-in account whose data is shown, or null for this browser's. */
 	private account: number | null = null;
 
 	readonly rating = this.ratingState.asReadonly();
 	readonly attempts = this.attemptList.asReadonly();
 
 	private readonly practiceLevel = signal<PlayerRating>(readRating(PRACTICE_LEVEL_KEY) ?? INITIAL_RATING);
-	/** Signed in, but the app opened offline: the account's rating as last seen here. */
 	private readonly offlineRating = signal<number | null>(null);
 
-	/**
-	 * Where Practice draws from when no rating range is chosen: the account's rating; offline, the last one
-	 * seen on this device; signed out, a level of this device that moves with the results.
-	 */
+	/** Without a chosen range: the account's rating, offline the last seen, signed out a level. */
 	readonly practiceRating = computed(() =>
 		Math.round(this.session.user() ? this.ratingState().rating : (this.offlineRating() ?? this.practiceLevel().rating)),
 	);
 	readonly practiceFollowsResults = computed(() => !this.session.user() && this.offlineRating() === null);
 
-	/** Settled once the rating, history and ladder shown are the right ones: the account's or this browser's. */
 	readonly ready: Promise<void> = this.connect();
 	private connected = false;
 
@@ -115,10 +103,7 @@ export class HistoryStore {
 		return this.attemptList().some((attempt) => attempt.id === id);
 	}
 
-	/**
-	 * Saves an attempt. Only the first try at a puzzle in Rated mode moves the rating, so a retry
-	 * from History can never be farmed.
-	 */
+	/** Only a first Rated try moves the rating, so retries from History cannot be farmed. */
 	record(puzzle: Puzzle, length: number, solved: boolean, failedAt: number | null, ms: number, mode: AttemptMode): Attempt {
 		const first = !this.hasAttempted(puzzle.id);
 		const rated = mode === 'rated' && first;
@@ -143,7 +128,7 @@ export class HistoryStore {
 
 		if (rated) this.setRating(after);
 		if (mode === 'practice' && first && this.practiceFollowsResults()) {
-			// Signed out, Practice adapts: the level moves like a rating, from the first try at each puzzle.
+			// Signed out, Practice adapts: the level moves like a rating, from first tries only.
 			const level = ratePuzzle(this.practiceLevel(), puzzle.rating, solved, puzzle.deviation);
 			this.practiceLevel.set(level);
 			saveRating(PRACTICE_LEVEL_KEY, level);
@@ -152,7 +137,7 @@ export class HistoryStore {
 		this.attemptList.set(list);
 
 		if (this.account !== null && clientId) {
-			// The same rating is worked out on the server, which keeps it; its answer replaces this one.
+			// The server works out the same rating and keeps it; its answer replaces this one.
 			void this.send(this.account, clientId, puzzle, attempt);
 		}
 
@@ -183,7 +168,6 @@ export class HistoryStore {
 		this.attemptList.update((list) => list.map((a) => (a.clientId === clientId ? answer.attempt : a)));
 	}
 
-	/** Shows the account's data when someone is signed in. */
 	private async connect(): Promise<void> {
 		for (const key of OLD_KEYS) {
 			try {
@@ -216,7 +200,7 @@ export class HistoryStore {
 			if (!data) return;
 			this.adopt(account, data);
 		} catch {
-			// The API is unreachable: this browser's data stays on screen, and nothing is sent.
+			// API unreachable: this browser's data stays on screen, and nothing is sent.
 		}
 	}
 

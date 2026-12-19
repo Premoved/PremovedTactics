@@ -20,11 +20,10 @@ interface Step {
 	readonly index: number;
 	readonly state: StepState;
 	readonly title: string;
-	/** A puzzle already played opens again, as practice: its id and ref for the puzzle page. */
+	/** A played puzzle opens again as practice. */
 	readonly again: { readonly id: string; readonly ref: string } | null;
 }
 
-/** Puzzles of the same length, shown as one rung: "3–5 · 3 moves". */
 interface Rung {
 	readonly range: string;
 	readonly moves: string;
@@ -36,9 +35,7 @@ interface ChartBar {
 	readonly y: number;
 	readonly w: number;
 	readonly h: number;
-	/** Under the bar; empty for no tick. */
 	readonly label: string;
-	/** Above the bar; empty for none. */
 	readonly value: string;
 	readonly tip: string;
 	readonly mine: boolean;
@@ -47,7 +44,6 @@ interface ChartBar {
 
 interface Chart {
 	readonly bars: readonly ChartBar[];
-	/** The player's own result, drawn as a line across the chart. */
 	readonly marker: { readonly x: number; readonly label: string } | null;
 }
 
@@ -58,14 +54,11 @@ interface CurveChart {
 	readonly marker: { readonly x: number; readonly label: string };
 }
 
-// The charts' drawing box (SVG user units): bars between the top label row and the axis labels.
+// SVG user units: bars between the top label row and the axis labels.
 export const CHART = { width: 360, height: 128, top: 22, bottom: 18, side: 6 };
 const PLOT_H = CHART.height - CHART.top - CHART.bottom;
 
-/**
- * The weekly ladder: this week's ten puzzles as four levels, the points (out of 40), and how this week's
- * players did, drawn as in Wordle-style games, with a line at the player's own result.
- */
+/** This week's ten puzzles in four levels, the points out of 40, and the week's players. */
 @Component({
 	selector: 'app-ladder-page',
 	standalone: true,
@@ -80,10 +73,9 @@ export class LadderPageComponent {
 	readonly chart = CHART;
 
 	readonly week = signal<LadderWeek | null>(null);
-	/** True once loaded with no ladder for this week (the prepared weeks have run out). */
+	/** The prepared weeks have run out. */
 	readonly none = signal(false);
 	readonly error = signal(false);
-	/** This week's players, from the shared API; null while it is not live. */
 	readonly players = signal<LadderDistribution | null>(null);
 
 	readonly progress = computed(() => {
@@ -100,7 +92,6 @@ export class LadderPageComponent {
 	readonly finished = computed(() => this.week() !== null && this.next() === null);
 	readonly size = computed(() => this.week()?.puzzles.length ?? 10);
 
-	/** Points: 2/3/4/5 a puzzle and +2 per level solved in full, out of 40. */
 	readonly points = computed(() => {
 		const week = this.week();
 		return week ? pointsOf(week, this.progress()?.results ?? []) : 0;
@@ -110,10 +101,9 @@ export class LadderPageComponent {
 		return week ? maxPointsOf(week) : 40;
 	});
 
-	/** Every point: only then does the time chart show. */
+	/** Only a perfect climb shows the time chart. */
 	readonly perfect = computed(() => this.finished() && this.points() === this.maxPoints());
 
-	/** The levels from the top down: 10 · 5+ moves, 6–9 · 4 moves, 3–5 · 3 moves, 1–2 · 2 moves. */
 	readonly rungs = computed<readonly Rung[]>(() => {
 		const week = this.week();
 		const progress = this.progress();
@@ -142,7 +132,7 @@ export class LadderPageComponent {
 			.reverse();
 	});
 
-	/** This week's scores, 0 to 40: every player's from the API, or this browser's own when it cannot be reached. */
+	/** Every player's from the API, or this browser's own when it cannot be reached. */
 	readonly scoreChart = computed<Chart>(() => {
 		const max = this.maxPoints();
 		const counts = Array.from({ length: max + 1 }, (_, points) => this.players()?.scores[points] ?? 0);
@@ -161,7 +151,6 @@ export class LadderPageComponent {
 		);
 	});
 
-	/** How many solve each puzzle (success rate), as tried by everyone, or by this browser when the API cannot be reached. */
 	readonly puzzleChart = computed<Chart>(() => {
 		const week = this.week();
 		const results = this.progress()?.results ?? [];
@@ -185,7 +174,6 @@ export class LadderPageComponent {
 		);
 	});
 
-	/** For the players with every point: how long the whole climb took, as a smooth curve. */
 	readonly timeChart = computed<CurveChart | null>(() => {
 		const week = this.week();
 		if (!week || !this.perfect()) return null;
@@ -236,11 +224,10 @@ interface BarInput {
 	readonly label: string;
 	readonly tip: string;
 	readonly mine: boolean;
-	/** Shown above the bar; the value itself when empty and above zero. */
 	readonly text: string;
 }
 
-/** Vertical bars in equal slots; `marker.at` is a position in slots (0 = left edge of the first). */
+/** `marker.at` is a position in slots (0 = left edge of the first). */
 function barChart(rows: readonly BarInput[], marker: { at: number; label: string } | null, fill: number, top?: number): Chart {
 	const slot = (CHART.width - 2 * CHART.side) / rows.length;
 	const max = top ?? Math.max(1, ...rows.map((row) => row.value));
@@ -262,7 +249,6 @@ function barChart(rows: readonly BarInput[], marker: { at: number; label: string
 	return { bars, marker: marker ? { x: CHART.side + marker.at * slot, label: marker.label } : null };
 }
 
-/** A smooth curve over minute bins (each spread over its neighbours), with a line at the player's time. */
 function curveChart(bins: readonly number[], mine: number, label: string): CurveChart {
 	const n = bins.length;
 	const width = CHART.width - 2 * CHART.side;
