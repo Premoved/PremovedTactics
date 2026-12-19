@@ -2,7 +2,7 @@
 	"id": "/",
 	"name": "PremovedTactics",
 	"short_name": "Tactics",
-	"description": "A chess tactics trainer built on forced combinations: find the forced sequence and premove the entire solution.",
+	"description": "PremovedTactics is a free chess-training app for solving forced puzzles by premoving the entire solution.",
 	"start_url": "/puzzles",
 	"scope": "/",
 	"display": "standalone",
