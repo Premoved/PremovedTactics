@@ -19,7 +19,9 @@ if ('serviceWorker' in navigator && !isDevMode()) {
 			.catch((error: unknown) => console.warn('PremovedTactics: no service worker.', error));
 
 		// A running installed app keeps the old version: it reloads when next in the background.
-		const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
+		const standalone =
+			window.matchMedia('(display-mode: standalone)').matches ||
+			(navigator as { standalone?: boolean }).standalone === true;
 		const hadVersion = !!navigator.serviceWorker.controller;
 		let updated = false;
 		navigator.serviceWorker.addEventListener('controllerchange', () => (updated = hadVersion));

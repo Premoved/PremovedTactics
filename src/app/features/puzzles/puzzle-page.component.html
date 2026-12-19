@@ -44,15 +44,15 @@
 				<div class="filter-panel" role="dialog" aria-label="Puzzle filter">
 					<h3 class="filter-title">Number of moves in the solution</h3>
 					<div class="chips">
-						@for (length of allLengths; track length) {
+						@for (moves of allLengths; track moves) {
 							<button
 								type="button"
 								class="chip"
-								[class.selected]="trainer.lengths().includes(length)"
-								[attr.aria-pressed]="trainer.lengths().includes(length)"
-								(click)="trainer.toggleLength(length)"
+								[class.selected]="trainer.lengths().includes(moves)"
+								[attr.aria-pressed]="trainer.lengths().includes(moves)"
+								(click)="trainer.toggleLength(moves)"
 							>
-								{{ lengthName(length) }}
+								{{ lengthName(moves) }}
 							</button>
 						}
 					</div>

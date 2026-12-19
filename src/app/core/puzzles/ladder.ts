@@ -111,7 +111,10 @@ export class LadderService {
 	readonly progress = this.progressState.asReadonly();
 
 	readonly perfectWeeks = computed(
-		() => Object.values(this.progressState()).filter((p) => p.results.length > 0 && p.results.every((r) => r === 'solved') && p.results.length >= 10).length,
+		() =>
+			Object.values(this.progressState()).filter(
+				(p) => p.results.length > 0 && p.results.every((r) => r === 'solved') && p.results.length >= 10,
+			).length,
 	);
 
 	readonly weeksPlayed = computed(() => Object.values(this.progressState()).filter((p) => p.results.length > 0).length);
@@ -182,7 +185,7 @@ export class LadderService {
 
 	pendingOf(week: number, index: number): number {
 		const progress = this.progressOf(week);
-		return progress.results.length === index ? progress.pendingMs ?? 0 : 0;
+		return progress.results.length === index ? (progress.pendingMs ?? 0) : 0;
 	}
 
 	totalMs(week: number): number {
@@ -223,14 +226,17 @@ export class LadderService {
 			const response = await fetch(`${PREMOVED_API}/tactics/ladder/${week}/distribution`, { credentials: 'include' });
 			if (!response.ok) return null;
 			const body = (await response.json()) as { scores?: unknown; times?: unknown; puzzles?: unknown };
-			const numbers = (value: unknown): value is number[] => Array.isArray(value) && value.every((n) => typeof n === 'number');
+			const numbers = (value: unknown): value is number[] =>
+				Array.isArray(value) && value.every((n) => typeof n === 'number');
 			const puzzles = Array.isArray(body.puzzles)
 				? (body.puzzles as { tried?: unknown; solved?: unknown }[]).map((p) => ({
 						tried: typeof p?.tried === 'number' ? p.tried : 0,
 						solved: typeof p?.solved === 'number' ? p.solved : 0,
 					}))
 				: null;
-			return numbers(body.scores) && numbers(body.times) && puzzles ? { scores: body.scores, times: body.times, puzzles } : null;
+			return numbers(body.scores) && numbers(body.times) && puzzles
+				? { scores: body.scores, times: body.times, puzzles }
+				: null;
 		} catch {
 			return null;
 		}

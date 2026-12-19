@@ -51,9 +51,13 @@ export class TrainerSettingsStore {
 
 	readonly settings = this.state.asReadonly();
 	/** Rated needs an account and a connection, as on Lichess; otherwise it is practice. */
-	readonly mode = computed<TrainingMode>(() => (this.session.user() && this.network.online() ? this.state().mode : 'practice'));
+	readonly mode = computed<TrainingMode>(() =>
+		this.session.user() && this.network.online() ? this.state().mode : 'practice',
+	);
 	readonly lengths = computed(() => this.state().lengths);
-	readonly practiceAround = computed(() => this.mode() === 'practice' && this.state().minRating === null && this.state().maxRating === null);
+	readonly practiceAround = computed(
+		() => this.mode() === 'practice' && this.state().minRating === null && this.state().maxRating === null,
+	);
 
 	set<K extends keyof TrainerSettings>(key: K, value: TrainerSettings[K]): void {
 		const next = { ...this.state(), [key]: value };
@@ -106,11 +110,15 @@ function load(): TrainerSettings {
 	try {
 		const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<TrainerSettings> | null;
 		if (!raw) return DEFAULTS;
-		const lengths = Array.isArray(raw.lengths) ? ALL_LENGTHS.filter((value) => raw.lengths?.includes(value)) : DEFAULTS.lengths;
+		const lengths = Array.isArray(raw.lengths)
+			? ALL_LENGTHS.filter((value) => raw.lengths?.includes(value))
+			: DEFAULTS.lengths;
 		const rating = (value: unknown) => (typeof value === 'number' && value > 0 && value < 9999 ? value : null);
 		return {
 			mode: raw.mode === 'practice' ? 'practice' : 'rated',
-			difficulty: DIFFICULTIES.some((option) => option.id === raw.difficulty) ? (raw.difficulty as Difficulty) : DEFAULTS.difficulty,
+			difficulty: DIFFICULTIES.some((option) => option.id === raw.difficulty)
+				? (raw.difficulty as Difficulty)
+				: DEFAULTS.difficulty,
 			lengths: lengths.length ? lengths : DEFAULTS.lengths,
 			minRating: rating(raw.minRating),
 			maxRating: rating(raw.maxRating),

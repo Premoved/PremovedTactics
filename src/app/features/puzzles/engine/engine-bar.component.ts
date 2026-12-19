@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
 import { formatScore } from '../../../core/engine/uci';
 import { EngineStore } from '../../../core/engine/engine.store';
 

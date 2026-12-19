@@ -121,7 +121,22 @@ export function themeName(theme: string): string {
 
 /** Themes that only describe the length or the phase are left out of the list. */
 export function shownThemes(puzzle: Puzzle): readonly string[] {
-	const hidden = new Set(['short', 'long', 'veryLong', 'oneMove', 'opening', 'middlegame', 'endgame', 'master', 'masterVsMaster', 'superGM', 'crushing', 'advantage', 'equality', 'mate']);
+	const hidden = new Set([
+		'short',
+		'long',
+		'veryLong',
+		'oneMove',
+		'opening',
+		'middlegame',
+		'endgame',
+		'master',
+		'masterVsMaster',
+		'superGM',
+		'crushing',
+		'advantage',
+		'equality',
+		'mate',
+	]);
 	return puzzle.themes.filter((theme) => !hidden.has(theme));
 }
 

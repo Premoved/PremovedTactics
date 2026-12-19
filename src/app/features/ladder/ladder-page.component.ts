@@ -80,7 +80,7 @@ export class LadderPageComponent {
 
 	readonly progress = computed(() => {
 		const week = this.week();
-		return week ? this.ladder.progress()[String(week.week)] ?? { results: [], ms: [] } : null;
+		return week ? (this.ladder.progress()[String(week.week)] ?? { results: [], ms: [] }) : null;
 	});
 
 	readonly next = computed(() => {
@@ -164,7 +164,9 @@ export class LadderPageComponent {
 			rows.map((row) => ({
 				value: row.rate,
 				label: String(row.index + 1),
-				tip: row.tried ? `Puzzle ${row.index + 1}: ${row.solved} of ${row.tried} solved` : `Puzzle ${row.index + 1}: not tried yet`,
+				tip: row.tried
+					? `Puzzle ${row.index + 1}: ${row.solved} of ${row.tried} solved`
+					: `Puzzle ${row.index + 1}: not tried yet`,
 				mine: results[row.index] === 'solved',
 				text: row.tried ? `${Math.round(row.rate * 100)}%` : '',
 			})),
@@ -228,7 +230,12 @@ interface BarInput {
 }
 
 /** `marker.at` is a position in slots (0 = left edge of the first). */
-function barChart(rows: readonly BarInput[], marker: { at: number; label: string } | null, fill: number, top?: number): Chart {
+function barChart(
+	rows: readonly BarInput[],
+	marker: { at: number; label: string } | null,
+	fill: number,
+	top?: number,
+): Chart {
 	const slot = (CHART.width - 2 * CHART.side) / rows.length;
 	const max = top ?? Math.max(1, ...rows.map((row) => row.value));
 	const bars = rows.map((row, i) => {

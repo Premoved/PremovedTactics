@@ -121,7 +121,11 @@ export class PuzzleRepository {
 		return !this.network.online() && !!this.offline.current()?.puzzles;
 	}
 
-	private async pickFrom(sources: readonly Source[], filter: PuzzleFilter, exclude: ReadonlySet<string>): Promise<Puzzle | null> {
+	private async pickFrom(
+		sources: readonly Source[],
+		filter: PuzzleFilter,
+		exclude: ReadonlySet<string>,
+	): Promise<Puzzle | null> {
 		const total = sources.reduce((sum, source) => sum + source.count, 0);
 		if (total === 0) return null;
 		for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
@@ -155,7 +159,12 @@ export class PuzzleRepository {
 					const count = chunks.reduce((sum, chunk) => sum + chunkCount(index, info, chunk), 0);
 					if (count > 0) out.push({ length, band: value, count, chunks });
 				} else {
-					out.push({ length, band: value, count: info.count, chunks: Array.from({ length: info.chunks }, (_, i) => i) });
+					out.push({
+						length,
+						band: value,
+						count: info.count,
+						chunks: Array.from({ length: info.chunks }, (_, i) => i),
+					});
 				}
 			}
 		}

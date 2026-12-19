@@ -268,7 +268,10 @@ export class EngineStore {
 				SETTINGS_KEY,
 				JSON.stringify({
 					engine: this._definition().id,
-					settings: { ...settings, searchSeconds: Number.isFinite(settings.searchSeconds) ? settings.searchSeconds : null },
+					settings: {
+						...settings,
+						searchSeconds: Number.isFinite(settings.searchSeconds) ? settings.searchSeconds : null,
+					},
 				}),
 			);
 		} catch {
@@ -322,7 +325,13 @@ function readStored(): StoredEngine | null {
 			settings?: { searchSeconds?: number | null; multiPv?: number; threads?: number; hashMb?: number };
 		};
 		const s = parsed.settings;
-		if (!parsed.engine || !s || typeof s.multiPv !== 'number' || typeof s.threads !== 'number' || typeof s.hashMb !== 'number') {
+		if (
+			!parsed.engine ||
+			!s ||
+			typeof s.multiPv !== 'number' ||
+			typeof s.threads !== 'number' ||
+			typeof s.hashMb !== 'number'
+		) {
 			return null;
 		}
 		return {

@@ -66,7 +66,9 @@ async function main() {
 	const target = join(browser, 'sw.js');
 	const source = await readFile(target, 'utf8');
 	const list = JSON.stringify(['/', ...files.map((file) => `/${file}`)]);
-	const written = source.replace("const VERSION = 'dev';", `const VERSION = '${version}';`).replace('const FILES = [];', `const FILES = ${list};`);
+	const written = source
+		.replace("const VERSION = 'dev';", `const VERSION = '${version}';`)
+		.replace('const FILES = [];', `const FILES = ${list};`);
 	if (written === source) throw new Error('sw.js has no VERSION/FILES placeholders');
 	await writeFile(target, written);
 	console.log(`build-sw: sw.js version ${version}, ${files.length + 1} files kept with the app.`);

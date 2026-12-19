@@ -9,8 +9,14 @@ import { Component } from '@angular/core';
 				<defs>
 					<mask id="tk" maskUnits="userSpaceOnUse" x="238.4" y="204.7" width="419.6" height="572.5">
 						<rect x="238.4" y="204.7" width="419.6" height="572.5" fill="white" />
-						<path d="M 274.7,353.3 L 448.2,417.7 L 621.6,353.3 L 621.6,374.2 L 448.2,438.6 L 274.7,374.2 Z" fill="black" />
-						<path d="M 274.7,534.3 L 448.2,598.7 L 621.6,534.3 L 621.6,555.2 L 448.2,619.6 L 274.7,555.2 Z" fill="black" />
+						<path
+							d="M 274.7,353.3 L 448.2,417.7 L 621.6,353.3 L 621.6,374.2 L 448.2,438.6 L 274.7,374.2 Z"
+							fill="black"
+						/>
+						<path
+							d="M 274.7,534.3 L 448.2,598.7 L 621.6,534.3 L 621.6,555.2 L 448.2,619.6 L 274.7,555.2 Z"
+							fill="black"
+						/>
 					</mask>
 				</defs>
 				<g mask="url(#tk)">
@@ -50,8 +56,14 @@ import { Component } from '@angular/core';
 				<defs>
 					<mask id="tq" maskUnits="userSpaceOnUse" x="2447.4" y="172.5" width="399.6" height="564.2">
 						<rect x="2447.4" y="172.5" width="399.6" height="564.2" fill="white" />
-						<path d="M 2485.4,319.1 L 2647.2,379.4 L 2809.1,319.1 L 2809.1,341.0 L 2647.2,401.3 L 2485.4,341.0 Z" fill="black" />
-						<path d="M 2485.4,497.2 L 2647.2,557.6 L 2809.1,497.2 L 2809.1,519.2 L 2647.2,579.5 L 2485.4,519.2 Z" fill="black" />
+						<path
+							d="M 2485.4,319.1 L 2647.2,379.4 L 2809.1,319.1 L 2809.1,341.0 L 2647.2,401.3 L 2485.4,341.0 Z"
+							fill="black"
+						/>
+						<path
+							d="M 2485.4,497.2 L 2647.2,557.6 L 2809.1,497.2 L 2809.1,519.2 L 2647.2,579.5 L 2485.4,519.2 Z"
+							fill="black"
+						/>
 					</mask>
 				</defs>
 				<g mask="url(#tq)">
@@ -113,8 +125,14 @@ import { Component } from '@angular/core';
 						<defs>
 							<mask id="tn" maskUnits="userSpaceOnUse" x="300.0" y="341.0" width="434.0" height="492.0">
 								<rect x="300.0" y="341.0" width="434.0" height="492.0" fill="white" />
-								<path d="M 350.0,489.5 L 517.0,544.6 L 684.0,489.5 L 684.0,505.9 L 517.0,561.0 L 350.0,505.9 Z" fill="black" />
-								<path d="M 350.0,602.5 L 517.0,657.6 L 684.0,602.5 L 684.0,618.9 L 517.0,674.0 L 350.0,618.9 Z" fill="black" />
+								<path
+									d="M 350.0,489.5 L 517.0,544.6 L 684.0,489.5 L 684.0,505.9 L 517.0,561.0 L 350.0,505.9 Z"
+									fill="black"
+								/>
+								<path
+									d="M 350.0,602.5 L 517.0,657.6 L 684.0,602.5 L 684.0,618.9 L 517.0,674.0 L 350.0,618.9 Z"
+									fill="black"
+								/>
 							</mask>
 						</defs>
 						<path

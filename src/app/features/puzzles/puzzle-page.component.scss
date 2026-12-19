@@ -106,7 +106,6 @@
 	}
 }
 
-
 .filter-popover {
 	position: relative;
 }
@@ -438,7 +437,6 @@
 	line-height: 1;
 }
 
-
 .pane-divider {
 	position: relative;
 	flex: 0 0 6px;
@@ -480,7 +478,6 @@
 		border-color: var(--accent-blue);
 	}
 }
-
 
 .panel {
 	flex: 0 0 36%;
@@ -654,7 +651,6 @@
 .to-move .chip-static {
 	margin-left: auto;
 }
-
 
 .scoresheet {
 	border: 1px solid var(--bg-border);
@@ -839,7 +835,6 @@
 	}
 }
 
-
 .info dl {
 	display: grid;
 	grid-template-columns: max-content minmax(0, 1fr);
@@ -886,7 +881,6 @@
 	display: flex;
 	gap: 0.5rem;
 }
-
 
 // Phone: the board stays put, the panel under it scrolls; short screens scroll the page.
 :host-context(.shell.mobile) {
@@ -936,7 +930,6 @@
 		gap: 0;
 	}
 }
-
 
 .sheet-row > button {
 	display: flex;
@@ -1056,4 +1049,3 @@
 	color: var(--accent-blue);
 	font-weight: 800;
 }
-

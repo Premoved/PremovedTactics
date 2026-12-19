@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ThemeService, ThemeName } from '../../core/services/theme.service';
 import { PreferencesStore } from '../../core/services/preferences.store';

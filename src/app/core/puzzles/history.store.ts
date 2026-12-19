@@ -104,7 +104,14 @@ export class HistoryStore {
 	}
 
 	/** Only a first Rated try moves the rating, so retries from History cannot be farmed. */
-	record(puzzle: Puzzle, length: number, solved: boolean, failedAt: number | null, ms: number, mode: AttemptMode): Attempt {
+	record(
+		puzzle: Puzzle,
+		length: number,
+		solved: boolean,
+		failedAt: number | null,
+		ms: number,
+		mode: AttemptMode,
+	): Attempt {
 		const first = !this.hasAttempted(puzzle.id);
 		const rated = mode === 'rated' && first;
 		const before = this.ratingState();
@@ -222,7 +229,12 @@ export class HistoryStore {
 function readRating(key: string): PlayerRating | null {
 	try {
 		const raw = JSON.parse(localStorage.getItem(key) ?? 'null') as PlayerRating | null;
-		return raw && typeof raw.rating === 'number' && typeof raw.deviation === 'number' && typeof raw.volatility === 'number' ? raw : null;
+		return raw &&
+			typeof raw.rating === 'number' &&
+			typeof raw.deviation === 'number' &&
+			typeof raw.volatility === 'number'
+			? raw
+			: null;
 	} catch {
 		return null;
 	}

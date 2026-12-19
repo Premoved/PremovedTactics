@@ -16,7 +16,14 @@
     "assets:pieces": "node tools/fetch-lichess-pieces.mjs",
     "assets:boards": "node tools/fetch-lichess-boards.mjs",
     "assets": "npm run assets:pieces && npm run assets:boards",
-    "ladder": "python tools/build_ladder.py ../PremovedTactics-data/rezultate/nucleu_premove_A2plus_si_B.csv ../PremovedTactics-data/rezultate/nivel_C_verificat.csv public/ladder-data"
+    "ladder": "python tools/build_ladder.py ../PremovedTactics-data/rezultate/nucleu_premove_A2plus_si_B.csv ../PremovedTactics-data/rezultate/nivel_C_verificat.csv public/ladder-data",
+    "test": "ng test",
+    "lint": "ng lint",
+    "format": "prettier --write \"src/**/*.{ts,scss,css}\" \"tools/*.mjs\"",
+    "check:format": "prettier --check \"src/**/*.{ts,scss,css}\" \"tools/*.mjs\"",
+    "check:signals": "node tools/check-signal-calls.mjs",
+    "check:bindings": "node tools/check-bindings.mjs src",
+    "check": "npm run check:format && npm run check:signals && npm run check:bindings && npm run lint && tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit"
   },
   "dependencies": {
     "@angular/common": "^21.2.26",
@@ -35,7 +42,14 @@
     "@angular/build": "^21.2.29",
     "@angular/cli": "^21.2.29",
     "@angular/compiler-cli": "^21.2.26",
-    "typescript": "~5.9.2"
+    "@eslint/js": "^10.0.1",
+    "angular-eslint": "21.4.0",
+    "eslint": "^10.3.0",
+    "jsdom": "^28.0.0",
+    "prettier": "^3.9.8",
+    "typescript": "~5.9.2",
+    "typescript-eslint": "8.59.2",
+    "vitest": "^4.0.8"
   },
   "allowScripts": {
     "@parcel/watcher@2.6.0": true,

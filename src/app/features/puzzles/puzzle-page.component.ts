@@ -43,7 +43,14 @@ import {
 	moveNumberLabel,
 	prepare,
 } from '../../core/puzzles/solution';
-import { PROMOTION_ROLES, isPromotion, premoveDests, premoveLabel, roleLetter, uciOf } from '../../core/puzzles/premove';
+import {
+	PROMOTION_ROLES,
+	isPromotion,
+	premoveDests,
+	premoveLabel,
+	roleLetter,
+	uciOf,
+} from '../../core/puzzles/premove';
 import { AnalysisTree, LineToken, TreeNode, variationTokens } from '../../core/puzzles/analysis-tree';
 import { EngineStore } from '../../core/engine/engine.store';
 import { UciMove } from '../../core/engine/uci';
@@ -193,7 +200,8 @@ export class PuzzlePageComponent implements AfterViewInit {
 		const to = Math.max(low, high);
 		const placed = this.thumbs();
 		const ends = placed && rangeEnds(placed.a, placed.b, bounds);
-		const matches = placed && ends && ends.from === (settings.minRating ?? null) && ends.to === (settings.maxRating ?? null);
+		const matches =
+			placed && ends && ends.from === (settings.minRating ?? null) && ends.to === (settings.maxRating ?? null);
 		return {
 			min: bounds.min,
 			max: bounds.max,
@@ -693,7 +701,13 @@ export class PuzzlePageComponent implements AfterViewInit {
 		const label = premoveLabel(orig, dest, piece, before, promotion);
 		const castle = piece.role === 'king' && orig[0] === 'e' && Math.abs(dest.charCodeAt(0) - orig.charCodeAt(0)) > 1;
 		const target = castle && (dest[0] === 'h' || dest[0] === 'a') ? `${dest[0] === 'h' ? 'g' : 'c'}${dest[1]}` : dest;
-		const move: EnteredMove = { orig, dest: target as Key, promotion, uci: uciOf(orig, target as Key, promotion), label };
+		const move: EnteredMove = {
+			orig,
+			dest: target as Key,
+			promotion,
+			uci: uciOf(orig, target as Key, promotion),
+			label,
+		};
 		this.entered.update((list) => [...list, move]);
 		this.fenStack.push(this.boardFen());
 		this.syncInput();
@@ -723,11 +737,23 @@ export class PuzzlePageComponent implements AfterViewInit {
 		clearUnfinished();
 		this.verdict.set(verdict);
 		this.attempt.set(
-			this.history.record(puzzle, prepared.length, verdict.solved, verdict.failedAt, this.stoppedAt - this.startedAt, this.puzzleMode()),
+			this.history.record(
+				puzzle,
+				prepared.length,
+				verdict.solved,
+				verdict.failedAt,
+				this.stoppedAt - this.startedAt,
+				this.puzzleMode(),
+			),
 		);
 		const ladderStep = this.ladderStep();
 		if (ladderStep) {
-			this.ladder.record(ladderStep.week.week, ladderStep.index, verdict.solved ? 'solved' : 'failed', this.stoppedAt - this.startedAt);
+			this.ladder.record(
+				ladderStep.week.week,
+				ladderStep.index,
+				verdict.solved ? 'solved' : 'failed',
+				this.stoppedAt - this.startedAt,
+			);
 		}
 		this.phase.set('checking');
 
@@ -747,24 +773,30 @@ export class PuzzlePageComponent implements AfterViewInit {
 
 		this.revealed.set(0);
 		for (let ply = 0; ply < stop; ply++) {
-			this.later(() => {
-				this.showPly(ply + 1, true);
-				this.revealed.set(ply + 1);
-			}, PLY_DELAY_MS * (ply + 1));
+			this.later(
+				() => {
+					this.showPly(ply + 1, true);
+					this.revealed.set(ply + 1);
+				},
+				PLY_DELAY_MS * (ply + 1),
+			);
 		}
-		this.later(() => {
-			if (verdict.alternativeMate) {
-				this.showAlternativeMate(verdict);
-			}
-			this.tree = new AnalysisTree(prepared);
-			const attempt = this.tree.addAttempt(verdict, this.entered());
-			this.treeVersion.update((v) => v + 1);
-			this.phase.set('result');
-			this.showNode(verdict.alternativeMate && attempt ? attempt : this.tree.main[stop]);
-			if (verdict.solved && this.prefs.autoNext() && !this.ladderStep()) {
-				this.later(() => void this.loadNext(), 1400);
-			}
-		}, PLY_DELAY_MS * (stop + 1));
+		this.later(
+			() => {
+				if (verdict.alternativeMate) {
+					this.showAlternativeMate(verdict);
+				}
+				this.tree = new AnalysisTree(prepared);
+				const attempt = this.tree.addAttempt(verdict, this.entered());
+				this.treeVersion.update((v) => v + 1);
+				this.phase.set('result');
+				this.showNode(verdict.alternativeMate && attempt ? attempt : this.tree.main[stop]);
+				if (verdict.solved && this.prefs.autoNext() && !this.ladderStep()) {
+					this.later(() => void this.loadNext(), 1400);
+				}
+			},
+			PLY_DELAY_MS * (stop + 1),
+		);
 	}
 
 	private showAlternativeMate(verdict: Verdict): void {
@@ -772,7 +804,9 @@ export class PuzzlePageComponent implements AfterViewInit {
 		if (!last) return;
 		this.api?.move(last.orig, last.dest);
 		if (last.promotion) {
-			this.api?.setPieces(new Map([[last.dest, { role: last.promotion, color: this.side(), promoted: true } as Piece]]));
+			this.api?.setPieces(
+				new Map([[last.dest, { role: last.promotion, color: this.side(), promoted: true } as Piece]]),
+			);
 		}
 		this.sounds.play(soundForSan(verdict.playedSan[verdict.playedSan.length - 1] ?? ''), this.prefs.sound());
 	}
@@ -921,7 +955,12 @@ export class PuzzlePageComponent implements AfterViewInit {
 			if (index < good) {
 				mine = { node: mineNode, text: mineNode.san, state: 'ok', tag: '✓' };
 			} else if (index === verdict.failedAt) {
-				mine = { node: mineNode, text: mineNode.san, state: 'solution', wrong: verdict.wrong ? `✗ ${verdict.wrong.label}` : '✗ —' };
+				mine = {
+					node: mineNode,
+					text: mineNode.san,
+					state: 'solution',
+					wrong: verdict.wrong ? `✗ ${verdict.wrong.label}` : '✗ —',
+				};
 			} else {
 				mine = { node: mineNode, text: mineNode.san, state: 'solution' };
 			}
@@ -1246,7 +1285,11 @@ function readPanelWidth(): number {
 const RATING_STEP = 10;
 
 /** The slider's ends mean "no limit" (null), so a rebuilt set with new extremes stays covered. */
-function rangeEnds(a: number, b: number, bounds: { min: number; max: number }): { from: number | null; to: number | null } {
+function rangeEnds(
+	a: number,
+	b: number,
+	bounds: { min: number; max: number },
+): { from: number | null; to: number | null } {
 	const from = Math.min(a, b);
 	const to = Math.max(a, b);
 	return {

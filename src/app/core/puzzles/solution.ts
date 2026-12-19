@@ -48,7 +48,11 @@ function toKey(square: string): Key {
 
 function applyUci(chess: Chess, uci: string): LinePly {
 	const side: Side = chess.turn() === 'w' ? 'white' : 'black';
-	const move = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci.length > 4 ? uci[4] : undefined });
+	const move = chess.move({
+		from: uci.slice(0, 2),
+		to: uci.slice(2, 4),
+		promotion: uci.length > 4 ? uci[4] : undefined,
+	});
 	return {
 		uci,
 		san: move.san,

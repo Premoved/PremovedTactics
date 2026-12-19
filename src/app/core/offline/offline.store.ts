@@ -38,7 +38,8 @@ export class OfflineStore {
 	private readonly prompt = signal<BeforeInstallPromptEvent | null>(null);
 	readonly canPrompt = computed(() => this.prompt() !== null);
 	/** Safari on iPhone and iPad installs from the Share menu only. */
-	readonly ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+	readonly ios =
+		/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 	readonly progress = signal<{ readonly done: number; readonly total: number } | null>(null);
 	readonly set = this.saved.current;
@@ -123,12 +124,18 @@ export class OfflineStore {
 		const target = allocate(index, limit * 1_000_000, rotation);
 
 		const cache = await caches.open(PUZZLE_CACHE);
-		await cache.put(puzzleDataUrl('index'), new Response(JSON.stringify(index), { headers: { 'Content-Type': 'application/json' } }));
+		await cache.put(
+			puzzleDataUrl('index'),
+			new Response(JSON.stringify(index), { headers: { 'Content-Type': 'application/json' } }),
+		);
 
 		const chunks: Record<string, number[]> = {};
 		for (const [key, list] of Object.entries(current?.chunks ?? {})) chunks[key] = [...list];
 		const keys = [...new Set([...Object.keys(chunks), ...Object.keys(target)])].sort();
-		const total = keys.reduce((sum, key) => sum + (target[key] ?? []).filter((chunk) => !chunks[key]?.includes(chunk)).length, 0);
+		const total = keys.reduce(
+			(sum, key) => sum + (target[key] ?? []).filter((chunk) => !chunks[key]?.includes(chunk)).length,
+			0,
+		);
 		let done = 0;
 		if (total) this.progress.set({ done, total });
 
@@ -188,7 +195,9 @@ export class OfflineStore {
 	private async checkEngine(): Promise<void> {
 		const worker = storedEngine().worker;
 		if (!worker || typeof caches === 'undefined') return;
-		const match = await caches.match(new URL(worker, document.baseURI).href, { cacheName: ENGINE_CACHE }).catch(() => undefined);
+		const match = await caches
+			.match(new URL(worker, document.baseURI).href, { cacheName: ENGINE_CACHE })
+			.catch(() => undefined);
 		this.engineSaved.set(!!match);
 	}
 
@@ -237,7 +246,10 @@ export function allocate(index: PuzzleIndex, budget: number, rotation: number): 
 	return out;
 }
 
-function sizeOf(index: PuzzleIndex, chunks: Readonly<Record<string, readonly number[]>>): Pick<OfflineSet, 'puzzles' | 'bytes'> {
+function sizeOf(
+	index: PuzzleIndex,
+	chunks: Readonly<Record<string, readonly number[]>>,
+): Pick<OfflineSet, 'puzzles' | 'bytes'> {
 	let puzzles = 0;
 	let bytes = 0;
 	for (const [key, list] of Object.entries(chunks)) {
@@ -271,5 +283,8 @@ function readLimit(): number {
 }
 
 function isStandalone(): boolean {
-	return window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
+	return (
+		window.matchMedia('(display-mode: standalone)').matches ||
+		(navigator as { standalone?: boolean }).standalone === true
+	);
 }

@@ -33,7 +33,9 @@ export class SessionService {
 	readonly ready: Promise<void>;
 
 	constructor() {
-		this.ready = (PREMOVED_API ? this.renew().then(() => undefined) : Promise.resolve()).then(() => this.checked.set(true));
+		this.ready = (PREMOVED_API ? this.renew().then(() => undefined) : Promise.resolve()).then(() =>
+			this.checked.set(true),
+		);
 		window.addEventListener('online', () => {
 			if (PREMOVED_API && this.unreachable && !this.state()) void this.renew();
 		});

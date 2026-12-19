@@ -21,7 +21,8 @@ export class AppPageComponent {
 		if (progress) return `Saving puzzles… ${Math.floor((progress.done / Math.max(1, progress.total)) * 100)}%`;
 		if (this.offline.limitMb() === 0) return 'No puzzles saved.';
 		const set = this.offline.set();
-		if (!set) return this.offline.installed() ? 'Saved the next time you are online.' : 'Saved after you install the app.';
+		if (!set)
+			return this.offline.installed() ? 'Saved the next time you are online.' : 'Saved after you install the app.';
 		return `${set.puzzles.toLocaleString('en-US')} puzzles saved.`;
 	});
 
@@ -64,7 +65,8 @@ function installHint(): InstallHint {
 	const ios = /iPad|iPhone|iPod/.test(agent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 	if (ios) return text('In Safari, tap Share, then Add to Home Screen.');
 
-	const chromium = /Edg\//.test(agent) || (/Chrome\//.test(agent) && !/OPR\/|Opera|SamsungBrowser|Firefox\//.test(agent));
+	const chromium =
+		/Edg\//.test(agent) || (/Chrome\//.test(agent) && !/OPR\/|Opera|SamsungBrowser|Firefox\//.test(agent));
 	if (/Android/.test(agent)) {
 		if (chromium) return text('Open the browser menu and choose Install app (or Add to Home screen).');
 		const chrome = `intent://${location.host}/app#Intent;scheme=https;package=com.android.chrome;end`;
@@ -74,8 +76,10 @@ function installHint(): InstallHint {
 			after: '.',
 		};
 	}
-	if (chromium) return text('Click the install icon at the right end of the address bar, or choose Install in the browser menu.');
-	if (/Safari\//.test(agent) && /Macintosh/.test(agent) && !/Firefox\//.test(agent)) return text('In Safari, choose File, then Add to Dock.');
+	if (chromium)
+		return text('Click the install icon at the right end of the address bar, or choose Install in the browser menu.');
+	if (/Safari\//.test(agent) && /Macintosh/.test(agent) && !/Firefox\//.test(agent))
+		return text('In Safari, choose File, then Add to Dock.');
 
 	// Edge ships with Windows and opens on this page; Chrome can only be downloaded from here.
 	const chrome: HintLink = { label: 'Chrome', url: CHROME_DOWNLOAD, external: true };

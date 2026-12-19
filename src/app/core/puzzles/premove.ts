@@ -132,8 +132,7 @@ export function premoveLabel(orig: Key, dest: Key, piece: Piece, before: Pieces,
 		return dest[0] === 'g' ? 'O-O' : 'O-O-O';
 	}
 	// A pawn going straight never captures, even onto a piece that may have left by then.
-	const capture =
-		piece.role === 'pawn' ? orig[0] !== dest[0] : Boolean(target && target.color !== piece.color);
+	const capture = piece.role === 'pawn' ? orig[0] !== dest[0] : Boolean(target && target.color !== piece.color);
 	if (piece.role === 'pawn') {
 		const base = capture ? `${orig[0]}x${dest}` : dest;
 		return promotion ? `${base}=${LETTER[promotion]}` : base;

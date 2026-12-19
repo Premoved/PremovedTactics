@@ -25,14 +25,36 @@ export class AnalysisTree {
 	readonly main: TreeNode[] = [];
 
 	constructor(prepared: PreparedPuzzle) {
-		this.root = this.node(null, prepared.startFen, '', '', [...prepared.setup.lastMove] as [Key, Key], prepared.setup.check, prepared.setup.side, 0, true, false);
+		this.root = this.node(
+			null,
+			prepared.startFen,
+			'',
+			'',
+			[...prepared.setup.lastMove] as [Key, Key],
+			prepared.setup.check,
+			prepared.setup.side,
+			0,
+			true,
+			false,
+		);
 		this.main.push(this.root);
 		let parent = this.root;
 		const chess = new Chess(prepared.startFen);
 		for (const ply of prepared.line) {
 			const number = chess.moveNumber();
 			chess.move({ from: ply.uci.slice(0, 2), to: ply.uci.slice(2, 4), promotion: ply.uci[4] });
-			const child = this.node(parent, ply.fen, ply.san, ply.uci, [...ply.lastMove] as [Key, Key], ply.check, ply.side, number, true, false);
+			const child = this.node(
+				parent,
+				ply.fen,
+				ply.san,
+				ply.uci,
+				[...ply.lastMove] as [Key, Key],
+				ply.check,
+				ply.side,
+				number,
+				true,
+				false,
+			);
 			parent.children.push(child);
 			this.main.push(child);
 			parent = child;
@@ -96,7 +118,20 @@ export class AnalysisTree {
 		mainline: boolean,
 		wrong: boolean,
 	): TreeNode {
-		return { id: this.nextId++, parent, children: [], fen, san, uci, lastMove, check, side, moveNumber, mainline, wrong };
+		return {
+			id: this.nextId++,
+			parent,
+			children: [],
+			fen,
+			san,
+			uci,
+			lastMove,
+			check,
+			side,
+			moveNumber,
+			mainline,
+			wrong,
+		};
 	}
 }
 

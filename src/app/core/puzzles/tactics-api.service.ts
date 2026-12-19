@@ -61,7 +61,10 @@ export class TacticsApi {
 		this.enqueue({ user, kind: 'attempt', body });
 		await this.flush(user);
 		// A drain that was ending as this one was added: one more, for it.
-		if (!this.lastAnswer.has(body.clientId) && readOutbox().some((e) => e.kind === 'attempt' && e.body.clientId === body.clientId)) {
+		if (
+			!this.lastAnswer.has(body.clientId) &&
+			readOutbox().some((e) => e.kind === 'attempt' && e.body.clientId === body.clientId)
+		) {
 			await this.flush(user);
 		}
 		return this.lastAnswer.get(body.clientId) ?? null;
@@ -83,7 +86,10 @@ export class TacticsApi {
 	private readonly lastAnswer = new Map<string, AttemptResponse>();
 
 	anonymousLadder(week: number, progress: WeekProgress): void {
-		const entry: PendingAnonymous = { week, body: { clientId: ladderId(), progress: { results: progress.results, ms: progress.ms } } };
+		const entry: PendingAnonymous = {
+			week,
+			body: { clientId: ladderId(), progress: { results: progress.results, ms: progress.ms } },
+		};
 		writeAnonymous([...readAnonymous().filter((other) => other.week !== week), entry]);
 		void this.flushAnonymous().then(() => (readAnonymous().length ? this.flushAnonymous() : undefined));
 	}
@@ -126,7 +132,10 @@ export class TacticsApi {
 				response =
 					next.kind === 'attempt'
 						? await this.session.request('/tactics/attempts', { method: 'POST', body: JSON.stringify(next.body) })
-						: await this.session.request(`/tactics/ladder/${next.week}`, { method: 'PUT', body: JSON.stringify(next.body) });
+						: await this.session.request(`/tactics/ladder/${next.week}`, {
+								method: 'PUT',
+								body: JSON.stringify(next.body),
+							});
 			} catch {
 				return; // Unreachable: kept for later.
 			}
@@ -134,7 +143,10 @@ export class TacticsApi {
 			if (response.status >= 500 || response.status === 408 || response.status === 429) return;
 			if (response.ok && next.kind === 'attempt') {
 				const answer = (await response.json()) as AttemptResponse;
-				this.lastAnswer.set(next.body.clientId, { attempt: { ...answer.attempt, clientId: next.body.clientId }, rating: answer.rating });
+				this.lastAnswer.set(next.body.clientId, {
+					attempt: { ...answer.attempt, clientId: next.body.clientId },
+					rating: answer.rating,
+				});
 			}
 			// Done, or refused for good (4xx): either way it leaves the outbox.
 			removeFromOutbox(next);
@@ -145,7 +157,9 @@ export class TacticsApi {
 		let outbox = readOutbox();
 		// Only the newest copy of a week's climb is worth sending.
 		if (entry.kind === 'ladder') {
-			outbox = outbox.filter((other) => !(other.kind === 'ladder' && other.user === entry.user && other.week === entry.week));
+			outbox = outbox.filter(
+				(other) => !(other.kind === 'ladder' && other.user === entry.user && other.week === entry.week),
+			);
 		}
 		writeOutbox([...outbox, entry]);
 	}
